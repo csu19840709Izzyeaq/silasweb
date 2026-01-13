@@ -1,0 +1,3701 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Pokémon Index</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;}
+        
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        header {
+            text-align: center;
+            color: white;
+            margin-bottom: 40px;
+            padding: 30px 0;
+        }
+
+        header h1 {
+            font-size: 3em;
+            margin-bottom: 10px;
+            text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.3);
+        }
+
+        .username {
+            display: inline-block;
+            background: rgba(255, 255, 255, 0.2);
+            padding: 10px 25px;
+            border-radius: 25px;
+            font-size: 1.2em;
+            backdrop-filter: blur(10px);
+        }
+
+        .search-box {
+            text-align: center;
+            margin-bottom: 30px;
+        }
+
+        .search-box input {
+            width: 100%;
+            max-width: 500px;
+            padding: 15px 25px;
+            font-size: 1em;
+            border: none;
+            border-radius: 50px;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.2);
+            outline: none;
+            transition: transform 0.2s;
+        }
+
+        .search-box input:focus {
+            transform: scale(1.02);
+        }
+
+        .pokemon-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+            gap: 25px;
+            margin-top: 30px;
+        }
+
+        .pokemon-card {
+            background: white;
+            border-radius: 20px;
+            padding: 25px;
+            text-align: center;
+            box-shadow: 0 8px 20px rgba(0, 0, 0, 0.2);
+            transition: transform 0.3s, box-shadow 0.3s;
+            cursor: pointer;
+            animation: cardFadeIn 0.3s ease-out;
+        }
+
+        @keyframes cardFadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(20px) scale(0.95);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0) scale(1);
+            }
+        }
+
+        .pokemon-card:hover {
+            transform: translateY(-10px);
+            box-shadow: 0 12px 30px rgba(0, 0, 0, 0.3);
+        }
+
+        .pokemon-image {
+            width: 150px;
+            height: 150px;
+            margin: 0 auto 15px;
+            background: linear-gradient(135deg, #f5f5f5 0%, #e0e0e0 100%);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 4em;
+        }
+
+        .pokemon-name {
+            font-size: 1.5em;
+            font-weight: bold;
+            color: #333;
+            margin-bottom: 10px;
+            text-transform: capitalize;
+        }
+
+        .pokemon-number {
+            color: #999;
+            font-size: 0.9em;
+            margin-bottom: 10px;
+        }
+
+        .pokemon-types {
+            display: flex;
+            gap: 8px;
+            justify-content: center;
+            flex-wrap: wrap;
+        }
+
+        .type-badge {
+            padding: 5px 15px;
+            border-radius: 15px;
+            font-size: 0.85em;
+            font-weight: bold;
+            color: white;
+            text-transform: uppercase;
+        }
+
+        .type-fire { background: #F08030; }
+        .type-water { background: #6890F0; }
+        .type-grass { background: #78C850; }
+        .type-electric { background: #F8D030; }
+        .type-psychic { background: #F85888; }
+        .type-normal { background: #A8A878; }
+        .type-fighting { background: #C03028; }
+        .type-flying { background: #A890F0; }
+        .type-poison { background: #A040A0; }
+        .type-ground { background: #E0C068; }
+        .type-rock { background: #B8A038; }
+        .type-bug { background: #A8B820; }
+        .type-ghost { background: #705898; }
+        .type-steel { background: #B8B8D0; }
+        .type-ice { background: #98D8D8; }
+        .type-dragon { background: #7038F8; }
+        .type-dark { background: #705848; }
+        .type-fairy { background: #EE99AC; }
+
+        .loading {
+            text-align: center;
+            color: white;
+            font-size: 1.5em;
+            margin-top: 50px;
+        }
+
+        .load-more {
+            text-align: center;
+            margin-top: 30px;
+        }
+
+        .load-more button {
+            padding: 15px 40px;
+            font-size: 1.1em;
+            background: white;
+            border: none;
+            border-radius: 50px;
+            cursor: pointer;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.2);
+            transition: transform 0.2s;
+            font-weight: bold;
+            color: #667eea;
+        }
+
+        .load-more button:hover {
+            transform: scale(1.05);
+        }
+
+        .load-more button:active {
+            transform: scale(0.98);
+        }
+
+        /* Modal Styles */
+        .modal {
+            display: none;
+            position: fixed;
+            z-index: 1000;
+            left: 0;
+            top: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0, 0, 0, 0.7);
+            backdrop-filter: blur(5px);
+            animation: fadeIn 0.3s;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+
+        .modal-content {
+            background: white;
+            margin: 5% auto;
+            padding: 0;
+            border-radius: 30px;
+            max-width: 700px;
+            width: 90%;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.5);
+            animation: slideIn 0.3s;
+            max-height: 85vh;
+            overflow-y: auto;
+        }
+
+        @keyframes slideIn {
+            from {
+                transform: translateY(-50px);
+                opacity: 0;
+            }
+            to {
+                transform: translateY(0);
+                opacity: 1;
+            }
+        }
+
+        .modal-header {
+            padding: 30px;
+            text-align: center;
+            border-radius: 30px 30px 0 0;
+            color: white;
+            position: relative;
+        }
+
+        .close {
+            position: absolute;
+            right: 25px;
+            top: 25px;
+            font-size: 35px;
+            font-weight: bold;
+            color: white;
+            cursor: pointer;
+            transition: transform 0.2s;
+            line-height: 1;
+        }
+
+        .close:hover {
+            transform: scale(1.2) rotate(90deg);
+        }
+
+        .modal-pokemon-image {
+            width: 200px;
+            height: 200px;
+            margin: 20px auto;
+        }
+
+        .modal-pokemon-image img {
+            width: 100%;
+            height: 100%;
+            object-fit: contain;
+            filter: drop-shadow(0 10px 20px rgba(0, 0, 0, 0.3));
+        }
+
+        .modal-body {
+            padding: 30px;
+        }
+
+        .stats-container {
+            margin: 20px 0;
+        }
+
+        .stat-row {
+            display: flex;
+            align-items: center;
+            margin-bottom: 15px;
+        }
+
+        .stat-name {
+            width: 120px;
+            font-weight: bold;
+            color: #555;
+            text-transform: uppercase;
+            font-size: 0.85em;
+        }
+
+        .stat-value {
+            width: 50px;
+            text-align: center;
+            font-weight: bold;
+            color: #333;
+        }
+
+        .stat-bar {
+            flex: 1;
+            height: 10px;
+            background: #e0e0e0;
+            border-radius: 10px;
+            overflow: hidden;
+            margin-left: 15px;
+        }
+
+        .stat-fill {
+            height: 100%;
+            background: linear-gradient(90deg, #667eea 0%, #764ba2 100%);
+            border-radius: 10px;
+            transition: width 0.5s ease;
+        }
+
+        .info-section {
+            margin: 25px 0;
+            padding: 20px;
+            background: #f8f9fa;
+            border-radius: 15px;
+        }
+
+        .info-section h3 {
+            margin-bottom: 15px;
+            color: #333;
+            font-size: 1.2em;
+        }
+
+        .info-row {
+            display: flex;
+            justify-content: space-between;
+            padding: 10px 0;
+            border-bottom: 1px solid #e0e0e0;
+        }
+
+        .info-row:last-child {
+            border-bottom: none;
+        }
+
+        .info-label {
+            font-weight: bold;
+            color: #666;
+        }
+
+        .info-value {
+            color: #333;
+            text-transform: capitalize;
+        }
+
+        .abilities-list {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+
+        .ability-badge {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 8px 15px;
+            border-radius: 20px;
+            font-size: 0.9em;
+            text-transform: capitalize;
+        }
+
+        .flavor-text {
+            font-style: italic;
+            color: #555;
+            line-height: 1.6;
+            margin: 15px 0;
+            padding: 15px;
+            background: white;
+            border-left: 4px solid #667eea;
+            border-radius: 5px;
+        }
+
+        /* Favorites Styles */
+        .favorite-btn {
+            position: absolute;
+            top: 15px;
+            right: 15px;
+            width: 40px;
+            height: 40px;
+            border: none;
+            background: rgba(255, 255, 255, 0.9);
+            border-radius: 50%;
+            cursor: pointer;
+            font-size: 1.5em;
+            transition: all 0.3s;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.2);
+            z-index: 10;
+        }
+
+        .favorite-btn:hover {
+            transform: scale(1.1);
+            background: white;
+        }
+
+        .favorite-btn.favorited {
+            background: #ff6b6b;
+        }
+
+        .pokemon-card {
+            background: white;
+            border-radius: 20px;
+            padding: 25px;
+            text-align: center;
+            box-shadow: 0 8px 20px rgba(0, 0, 0, 0.2);
+            transition: transform 0.3s, box-shadow 0.3s;
+            cursor: pointer;
+            position: relative;
+        }
+
+        .filter-tabs {
+            display: flex;
+            justify-content: center;
+            gap: 15px;
+            margin-bottom: 20px;
+            flex-wrap: wrap;
+        }
+
+        .filter-tab {
+            padding: 12px 30px;
+            background: rgba(255, 255, 255, 0.9);
+            border: none;
+            border-radius: 25px;
+            cursor: pointer;
+            font-size: 1em;
+            font-weight: bold;
+            color: #667eea;
+            transition: all 0.3s;
+            box-shadow: 0 4px 10px rgba(0, 0, 0, 0.1);
+        }
+
+        .filter-tab:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 15px rgba(0, 0, 0, 0.2);
+        }
+
+        .filter-tab.active {
+            background: white;
+            color: #764ba2;
+            box-shadow: 0 6px 15px rgba(0, 0, 0, 0.3);
+        }
+
+        .region-filters {
+            display: flex;
+            justify-content: center;
+            gap: 10px;
+            margin-bottom: 30px;
+            flex-wrap: wrap;
+        }
+
+        .region-tab {
+            padding: 8px 20px;
+            background: rgba(255, 255, 255, 0.8);
+            border: 2px solid transparent;
+            border-radius: 20px;
+            cursor: pointer;
+            font-size: 0.9em;
+            font-weight: bold;
+            color: #667eea;
+            transition: all 0.3s;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+        }
+
+        .region-tab:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2);
+            background: rgba(255, 255, 255, 0.95);
+        }
+
+        .region-tab.active {
+            background: white;
+            color: #764ba2;
+            border-color: #764ba2;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2);
+        }
+
+        .modal-favorite-btn {
+            position: absolute;
+            top: 25px;
+            left: 25px;
+            width: 50px;
+            height: 50px;
+            border: none;
+            background: rgba(255, 255, 255, 0.9);
+            border-radius: 50%;
+            cursor: pointer;
+            font-size: 1.8em;
+            transition: all 0.3s;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3);
+        }
+
+        .modal-favorite-btn:hover {
+            transform: scale(1.1);
+            background: white;
+        }
+
+        .modal-favorite-btn.favorited {
+            background: #ff6b6b;
+        }
+
+        .favorites-empty {
+            text-align: center;
+            color: white;
+            font-size: 1.3em;
+            padding: 60px 20px;
+            grid-column: 1/-1;
+        }
+
+        .favorites-empty-icon {
+            font-size: 4em;
+            margin-bottom: 20px;
+        }
+
+        /* Mega Evolution Styles */
+        .mega-badge {
+            position: absolute;
+            top: 15px;
+            left: 15px;
+            background: linear-gradient(135deg, #ff6b9d 0%, #c44569 100%);
+            color: white;
+            padding: 5px 12px;
+            border-radius: 15px;
+            font-size: 0.75em;
+            font-weight: bold;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.3);
+            z-index: 5;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .form-selector {
+            display: flex;
+            gap: 10px;
+            justify-content: center;
+            margin: 20px 0;
+            flex-wrap: wrap;
+        }
+
+        .form-button {
+            padding: 10px 20px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            border: none;
+            border-radius: 20px;
+            color: white;
+            cursor: pointer;
+            font-size: 0.9em;
+            font-weight: bold;
+            transition: all 0.3s;
+            box-shadow: 0 4px 10px rgba(0, 0, 0, 0.2);
+            text-transform: capitalize;
+        }
+
+        .form-button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 15px rgba(0, 0, 0, 0.3);
+        }
+
+        .form-button.active {
+            background: linear-gradient(135deg, #ff6b9d 0%, #c44569 100%);
+            transform: scale(1.05);
+        }
+
+        .form-button.mega {
+            background: linear-gradient(135deg, #ff6b9d 0%, #c44569 100%);
+        }
+
+        .modal-pokemon-image {
+            width: 200px;
+            height: 200px;
+            margin: 20px auto;
+            position: relative;
+        }
+
+        .shiny-toggle {
+            position: absolute;
+            top: 25px;
+            right: 80px;
+            width: 50px;
+            height: 50px;
+            border: none;
+            background: rgba(255, 255, 255, 0.9);
+            border-radius: 50%;
+            cursor: pointer;
+            font-size: 1.5em;
+            transition: all 0.3s;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3);
+        }
+
+        .shiny-toggle:hover {
+            transform: scale(1.1);
+            background: white;
+        }
+
+        .shiny-toggle.active {
+            background: linear-gradient(135deg, #ffd700 0%, #ffed4e 100%);
+        }
+
+        /* User Management Styles */
+        .user-selector {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            z-index: 999;
+        }
+
+        .current-user-btn {
+            background: rgba(255, 255, 255, 0.95);
+            border: none;
+            padding: 12px 20px;
+            border-radius: 25px;
+            cursor: pointer;
+            font-size: 1em;
+            font-weight: bold;
+            color: #667eea;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.2);
+            transition: all 0.3s;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .current-user-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(0, 0, 0, 0.3);
+            background: white;
+        }
+
+        .user-dropdown {
+            position: absolute;
+            top: 60px;
+            right: 0;
+            background: white;
+            border-radius: 15px;
+            box-shadow: 0 8px 25px rgba(0, 0, 0, 0.3);
+            min-width: 250px;
+            display: none;
+            overflow: hidden;
+            animation: slideDown 0.3s;
+        }
+
+        @keyframes slideDown {
+            from {
+                opacity: 0;
+                transform: translateY(-10px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .user-dropdown.show {
+            display: block;
+        }
+
+        .user-list {
+            max-height: 300px;
+            overflow-y: auto;
+        }
+
+        .user-item {
+            padding: 15px 20px;
+            cursor: pointer;
+            transition: background 0.2s;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            border-bottom: 1px solid #f0f0f0;
+        }
+
+        .user-item:last-child {
+            border-bottom: none;
+        }
+
+        .user-item:hover {
+            background: #f8f9fa;
+        }
+
+        .user-item.active {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+        }
+
+        .user-item .user-icon {
+            font-size: 1.5em;
+        }
+
+        .user-item .user-info {
+            flex: 1;
+        }
+
+        .user-item .user-name {
+            font-weight: bold;
+        }
+
+        .user-item .user-stats {
+            font-size: 0.85em;
+            opacity: 0.8;
+        }
+
+        .user-item .edit-btn {
+            padding: 5px 10px;
+            background: rgba(255, 255, 255, 0.2);
+            border: 1px solid rgba(255, 255, 255, 0.3);
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 0.85em;
+            transition: all 0.2s;
+        }
+
+        .user-item:hover .edit-btn {
+            background: rgba(255, 255, 255, 0.3);
+        }
+
+        .user-item.active .edit-btn {
+            background: rgba(255, 255, 255, 0.2);
+            border-color: rgba(255, 255, 255, 0.5);
+        }
+
+        .add-user-btn {
+            padding: 15px 20px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            cursor: pointer;
+            width: 100%;
+            font-weight: bold;
+            font-size: 1em;
+            transition: all 0.2s;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+        }
+
+        .add-user-btn:hover {
+            background: linear-gradient(135deg, #764ba2 0%, #667eea 100%);
+        }
+
+        /* User Modal */
+        .user-modal {
+            display: none;
+            position: fixed;
+            z-index: 2000;
+            left: 0;
+            top: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0, 0, 0, 0.7);
+            backdrop-filter: blur(5px);
+            animation: fadeIn 0.3s;
+        }
+
+        .user-modal-content {
+            background: white;
+            margin: 10% auto;
+            padding: 30px;
+            border-radius: 20px;
+            max-width: 400px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.5);
+            animation: slideIn 0.3s;
+        }
+
+        .user-modal h2 {
+            margin-bottom: 20px;
+            color: #333;
+        }
+
+        .user-form {
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+        }
+
+        .user-form input {
+            padding: 12px 15px;
+            border: 2px solid #e0e0e0;
+            border-radius: 10px;
+            font-size: 1em;
+            transition: border 0.3s;
+        }
+
+        .user-form input:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+
+        .user-form-buttons {
+            display: flex;
+            gap: 10px;
+        }
+
+        .user-form button {
+            flex: 1;
+            padding: 12px;
+            border: none;
+            border-radius: 10px;
+            font-size: 1em;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .user-form .btn-primary {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+        }
+
+        .user-form .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.2);
+        }
+
+        .user-form .btn-secondary {
+            background: #e0e0e0;
+            color: #666;
+        }
+
+        .user-form .btn-secondary:hover {
+            background: #d0d0d0;
+        }
+
+        .emoji-selector {
+            display: grid;
+            grid-template-columns: repeat(6, 1fr);
+            gap: 10px;
+            margin: 15px 0;
+        }
+
+        .emoji-option {
+            width: 50px;
+            height: 50px;
+            border: 2px solid #e0e0e0;
+            border-radius: 10px;
+            cursor: pointer;
+            font-size: 1.8em;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.3s;
+            background: white;
+        }
+
+        .emoji-option:hover {
+            transform: scale(1.1);
+            border-color: #667eea;
+        }
+
+        .emoji-option.selected {
+            border-color: #667eea;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            transform: scale(1.1);
+        }
+
+        .delete-user-btn {
+            margin-top: 10px;
+            padding: 10px;
+            background: #ff6b6b;
+            color: white;
+            border: none;
+            border-radius: 10px;
+            cursor: pointer;
+            font-weight: bold;
+            width: 100%;
+            transition: all 0.3s;
+        }
+
+        .delete-user-btn:hover {
+            background: #ff5252;
+            transform: translateY(-2px);
+        }
+
+        /* Battle Simulator Styles */
+        .battle-btn {
+            position: fixed;
+            bottom: 30px;
+            right: 30px;
+            width: 70px;
+            height: 70px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, #ff6b6b 0%, #ff5252 100%);
+            border: none;
+            color: white;
+            font-size: 2em;
+            cursor: pointer;
+            box-shadow: 0 8px 20px rgba(255, 107, 107, 0.4);
+            transition: all 0.3s;
+            z-index: 998;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .battle-btn:hover {
+            transform: scale(1.1);
+            box-shadow: 0 10px 30px rgba(255, 107, 107, 0.6);
+        }
+
+        .battle-modal {
+            display: none;
+            position: fixed;
+            z-index: 1500;
+            left: 0;
+            top: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0, 0, 0, 0.8);
+            backdrop-filter: blur(8px);
+            animation: fadeIn 0.3s;
+        }
+
+        .battle-content {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            margin: 2% auto;
+            padding: 0;
+            border-radius: 30px;
+            max-width: 1000px;
+            width: 95%;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.5);
+            animation: slideIn 0.3s;
+            max-height: 90vh;
+            overflow-y: auto;
+            color: white;
+        }
+
+        .battle-header {
+            padding: 25px;
+            text-align: center;
+            border-bottom: 2px solid rgba(255, 255, 255, 0.2);
+            position: relative;
+        }
+
+        .battle-header h2 {
+            font-size: 2em;
+            margin: 0;
+        }
+
+        .battle-close {
+            position: absolute;
+            right: 20px;
+            top: 20px;
+            font-size: 30px;
+            cursor: pointer;
+            color: white;
+            transition: transform 0.2s;
+        }
+
+        .battle-close:hover {
+            transform: scale(1.2) rotate(90deg);
+        }
+
+        .battle-setup {
+            padding: 30px;
+        }
+
+        .team-selector {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 30px;
+            margin-bottom: 30px;
+        }
+
+        .team-side {
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 20px;
+            padding: 20px;
+            backdrop-filter: blur(10px);
+        }
+
+        .team-side h3 {
+            margin-bottom: 15px;
+            font-size: 1.3em;
+        }
+
+        .pokemon-selector {
+            background: rgba(255, 255, 255, 0.15);
+            border-radius: 15px;
+            padding: 15px;
+            cursor: pointer;
+            transition: all 0.3s;
+            min-height: 100px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border: 2px dashed rgba(255, 255, 255, 0.3);
+        }
+
+        .pokemon-selector:hover {
+            background: rgba(255, 255, 255, 0.2);
+            border-color: rgba(255, 255, 255, 0.6);
+        }
+
+        .pokemon-selector.selected {
+            border: 2px solid white;
+            background: rgba(255, 255, 255, 0.2);
+        }
+
+        .selected-pokemon {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            width: 100%;
+        }
+
+        .selected-pokemon img {
+            width: 80px;
+            height: 80px;
+            object-fit: contain;
+        }
+
+        .selected-pokemon-info {
+            flex: 1;
+        }
+
+        .selected-pokemon-name {
+            font-size: 1.2em;
+            font-weight: bold;
+            text-transform: capitalize;
+            margin-bottom: 5px;
+        }
+
+        .selected-pokemon-stats {
+            font-size: 0.9em;
+            opacity: 0.9;
+        }
+
+        .battle-start-btn {
+            width: 100%;
+            padding: 15px;
+            background: linear-gradient(135deg, #ff6b6b 0%, #ff5252 100%);
+            border: none;
+            border-radius: 15px;
+            color: white;
+            font-size: 1.3em;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s;
+            box-shadow: 0 4px 15px rgba(255, 107, 107, 0.4);
+        }
+
+        .battle-start-btn:hover:not(:disabled) {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(255, 107, 107, 0.6);
+        }
+
+        .battle-start-btn:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+
+        .battle-arena {
+            display: none;
+            padding: 30px;
+        }
+
+        .battle-field {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 30px;
+            margin-bottom: 30px;
+        }
+
+        .battle-pokemon {
+            background: rgba(255, 255, 255, 0.15);
+            border-radius: 20px;
+            padding: 25px;
+            text-align: center;
+            backdrop-filter: blur(10px);
+            transition: all 0.3s;
+        }
+
+        .battle-pokemon.attacking {
+            animation: attackShake 0.5s;
+        }
+
+        .battle-pokemon.damaged {
+            animation: damageFlash 0.5s;
+        }
+
+        @keyframes attackShake {
+            0%, 100% { transform: translateX(0); }
+            25% { transform: translateX(-10px); }
+            75% { transform: translateX(10px); }
+        }
+
+        @keyframes damageFlash {
+            0%, 100% { background: rgba(255, 255, 255, 0.15); }
+            50% { background: rgba(255, 107, 107, 0.5); }
+        }
+
+        .battle-pokemon img {
+            width: 150px;
+            height: 150px;
+            object-fit: contain;
+            filter: drop-shadow(0 5px 15px rgba(0, 0, 0, 0.3));
+        }
+
+        .battle-pokemon.fainted img {
+            opacity: 0.3;
+            filter: grayscale(100%);
+        }
+
+        .battle-pokemon-name {
+            font-size: 1.5em;
+            font-weight: bold;
+            text-transform: capitalize;
+            margin: 10px 0;
+        }
+
+        .hp-bar-container {
+            background: rgba(0, 0, 0, 0.3);
+            border-radius: 10px;
+            height: 25px;
+            margin: 15px 0;
+            overflow: hidden;
+            position: relative;
+        }
+
+        .hp-bar {
+            height: 100%;
+            background: linear-gradient(90deg, #4ade80 0%, #22c55e 100%);
+            transition: width 0.5s, background 0.3s;
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+            font-size: 0.9em;
+        }
+
+        .hp-bar.low {
+            background: linear-gradient(90deg, #fbbf24 0%, #f59e0b 100%);
+        }
+
+        .hp-bar.critical {
+            background: linear-gradient(90deg, #ef4444 0%, #dc2626 100%);
+        }
+
+        .battle-log {
+            background: rgba(0, 0, 0, 0.3);
+            border-radius: 15px;
+            padding: 20px;
+            max-height: 200px;
+            overflow-y: auto;
+            margin-bottom: 20px;
+        }
+
+        .battle-log-entry {
+            padding: 8px 0;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+            animation: slideInLog 0.3s;
+        }
+
+        .battle-log-entry:last-child {
+            border-bottom: none;
+        }
+
+        @keyframes slideInLog {
+            from {
+                opacity: 0;
+                transform: translateY(-10px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .battle-actions {
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+        }
+
+        .moves-section {
+            background: rgba(0, 0, 0, 0.3);
+            border-radius: 15px;
+            padding: 15px;
+        }
+
+        .moves-section h4 {
+            margin-bottom: 10px;
+            font-size: 1.1em;
+            text-align: center;
+        }
+
+        .moves-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 10px;
+        }
+
+        .move-btn {
+            padding: 12px;
+            background: rgba(255, 255, 255, 0.2);
+            border: 2px solid rgba(255, 255, 255, 0.4);
+            border-radius: 12px;
+            color: white;
+            font-size: 0.95em;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s;
+            text-align: left;
+        }
+
+        .move-btn:hover:not(:disabled) {
+            background: rgba(255, 255, 255, 0.3);
+            border-color: white;
+            transform: translateY(-2px);
+        }
+
+        .move-btn:disabled {
+            opacity: 0.3;
+            cursor: not-allowed;
+        }
+
+        .move-name {
+            display: block;
+            font-size: 1em;
+            margin-bottom: 3px;
+        }
+
+        .move-info {
+            display: block;
+            font-size: 0.75em;
+            opacity: 0.8;
+            font-weight: normal;
+        }
+
+        .battle-action-btn {
+            padding: 15px;
+            background: rgba(255, 255, 255, 0.2);
+            border: 2px solid rgba(255, 255, 255, 0.4);
+            border-radius: 15px;
+            color: white;
+            font-size: 1.1em;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .battle-action-btn:hover:not(:disabled) {
+            background: rgba(255, 255, 255, 0.3);
+            border-color: white;
+            transform: translateY(-2px);
+        }
+
+        .battle-action-btn:disabled {
+            opacity: 0.3;
+            cursor: not-allowed;
+        }
+
+        .control-buttons {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 10px;
+        }
+
+        .transform-section {
+            background: rgba(0, 0, 0, 0.3);
+            border-radius: 15px;
+            padding: 15px;
+            margin-bottom: 15px;
+        }
+
+        .transform-section h4 {
+            margin-bottom: 10px;
+            font-size: 1em;
+            text-align: center;
+        }
+
+        .transform-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 8px;
+        }
+
+        .transform-btn {
+            padding: 10px;
+            background: linear-gradient(135deg, #ff6b9d 0%, #c44569 100%);
+            border: 2px solid rgba(255, 255, 255, 0.4);
+            border-radius: 12px;
+            color: white;
+            font-size: 0.85em;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s;
+            text-align: center;
+        }
+
+        .transform-btn:hover:not(:disabled) {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 15px rgba(255, 107, 157, 0.6);
+            border-color: white;
+        }
+
+        .transform-btn:disabled {
+            opacity: 0.3;
+            cursor: not-allowed;
+        }
+
+        .transform-btn.used {
+            background: linear-gradient(135deg, #888 0%, #666 100%);
+            opacity: 0.5;
+        }
+
+        .transform-indicator {
+            display: inline-block;
+            padding: 4px 10px;
+            margin-left: 8px;
+            border-radius: 12px;
+            font-size: 0.75em;
+            font-weight: bold;
+            text-transform: uppercase;
+        }
+
+        .mega-indicator {
+            background: linear-gradient(135deg, #ff6b9d 0%, #c44569 100%);
+            animation: pulse 1.5s infinite;
+        }
+
+        .gmax-indicator {
+            background: linear-gradient(135deg, #ff3d3d 0%, #ff9d3d 100%);
+            animation: pulse 1.5s infinite;
+        }
+
+        .tera-indicator {
+            background: linear-gradient(135deg, #3dd5ff 0%, #9d3dff 100%);
+            animation: pulse 1.5s infinite;
+        }
+
+        @keyframes pulse {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.7; }
+        }
+
+        @keyframes megaPulse {
+            0%, 100% {
+                filter: drop-shadow(0 0 25px rgba(255, 107, 157, 0.9)) brightness(1.3) saturate(1.3);
+            }
+            50% {
+                filter: drop-shadow(0 0 35px rgba(255, 107, 157, 1)) brightness(1.5) saturate(1.5);
+            }
+        }
+
+        @keyframes teraShine {
+            0%, 100% {
+                transform: scale(1);
+            }
+            50% {
+                transform: scale(1.05);
+            }
+        }
+
+        .battle-pokemon img {
+            transition: transform 0.5s, filter 0.5s;
+        }
+
+        .pokemon-picker-modal {
+            display: none;
+            position: fixed;
+            z-index: 2000;
+            left: 0;
+            top: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0, 0, 0, 0.8);
+            backdrop-filter: blur(5px);
+        }
+
+        .pokemon-picker-content {
+            background: white;
+            margin: 5% auto;
+            padding: 30px;
+            border-radius: 20px;
+            max-width: 800px;
+            width: 90%;
+            max-height: 80vh;
+            overflow-y: auto;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.5);
+        }
+
+        .pokemon-picker-content h3 {
+            margin-bottom: 20px;
+            color: #333;
+        }
+
+        .pokemon-picker-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+            gap: 15px;
+        }
+
+        .picker-pokemon-card {
+            background: #f8f9fa;
+            border-radius: 15px;
+            padding: 15px;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.3s;
+            border: 2px solid transparent;
+        }
+
+        .picker-pokemon-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 8px 20px rgba(0, 0, 0, 0.15);
+            border-color: #667eea;
+        }
+
+        .picker-pokemon-card img {
+            width: 80px;
+            height: 80px;
+            object-fit: contain;
+        }
+
+        .picker-pokemon-name {
+            font-weight: bold;
+            color: #333;
+            margin-top: 10px;
+            text-transform: capitalize;
+        }
+    </style>
+</head>
+<body>
+    <!-- User Selector -->
+    <div class="user-selector">
+        <button class="current-user-btn" onclick="toggleUserDropdown()">
+            <span id="currentUserIcon">👤</span>
+            <span id="currentUserName">Trainer</span>
+            <span>▼</span>
+        </button>
+        <div class="user-dropdown" id="userDropdown">
+            <div class="user-list" id="userList"></div>
+            <button class="add-user-btn" onclick="openAddUserModal()">
+                <span>➕</span>
+                <span>Add New Trainer</span>
+            </button>
+            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 5px; padding: 10px; border-top: 1px solid #e0e0e0;">
+                <button onclick="exportData()" style="padding: 8px; background: #4CAF50; color: white; border: none; border-radius: 8px; cursor: pointer; font-size: 0.85em;">
+                    💾 Export Data
+                </button>
+                <button onclick="importData()" style="padding: 8px; background: #2196F3; color: white; border: none; border-radius: 8px; cursor: pointer; font-size: 0.85em;">
+                    📥 Import Data
+                </button>
+            </div>
+        </div>
+        <input type="file" id="importFileInput" accept=".json" style="display: none;" onchange="handleImportFile(event)">
+    </div>
+
+    <!-- Battle Button -->
+    <button class="battle-btn" onclick="openBattleModal()" title="Battle Simulator">⚔️</button>
+
+    <!-- Battle Modal -->
+    <div id="battleModal" class="battle-modal">
+        <div class="battle-content">
+            <div class="battle-header">
+                <span class="battle-close" onclick="closeBattleModal()">&times;</span>
+                <h2>⚔️ Battle Simulator</h2>
+            </div>
+            
+            <!-- Battle Setup -->
+            <div id="battleSetup" class="battle-setup">
+                <div class="team-selector">
+                    <div class="team-side">
+                        <h3 id="trainer1Name">Trainer 1</h3>
+                        <div class="pokemon-selector" id="pokemon1Selector" onclick="openPokemonPicker(1)">
+                            <div style="text-align: center; opacity: 0.7;">
+                                <div style="font-size: 3em;">➕</div>
+                                <div>Select Pokémon</div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="team-side">
+                        <h3 id="trainer2Name">Trainer 2</h3>
+                        <div class="pokemon-selector" id="pokemon2Selector" onclick="openPokemonPicker(2)">
+                            <div style="text-align: center; opacity: 0.7;">
+                                <div style="font-size: 3em;">➕</div>
+                                <div>Select Pokémon</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <button class="battle-start-btn" id="battleStartBtn" onclick="startBattle()" disabled>
+                    🎮 Start Battle!
+                </button>
+            </div>
+            
+            <!-- Battle Arena -->
+            <div id="battleArena" class="battle-arena">
+                <div class="battle-field">
+                    <div class="battle-pokemon" id="battlePokemon1">
+                        <img id="battleImg1" src="" alt="">
+                        <div class="battle-pokemon-name" id="battleName1"></div>
+                        <div class="hp-bar-container">
+                            <div class="hp-bar" id="hpBar1" style="width: 100%;">
+                                <span id="hpText1">100/100</span>
+                            </div>
+                        </div>
+                        <div id="battleStats1" style="font-size: 0.9em; opacity: 0.9;"></div>
+                    </div>
+                    
+                    <div class="battle-pokemon" id="battlePokemon2">
+                        <img id="battleImg2" src="" alt="">
+                        <div class="battle-pokemon-name" id="battleName2"></div>
+                        <div class="hp-bar-container">
+                            <div class="hp-bar" id="hpBar2" style="width: 100%;">
+                                <span id="hpText2">100/100</span>
+                            </div>
+                        </div>
+                        <div id="battleStats2" style="font-size: 0.9em; opacity: 0.9;"></div>
+                    </div>
+                </div>
+                
+                <div class="battle-log" id="battleLog"></div>
+                
+                <div class="battle-actions">
+                    <div class="transform-section">
+                        <h4 id="transform1Title">Player 1 Transformations</h4>
+                        <div class="transform-grid">
+                            <button class="transform-btn" id="mega1Btn" onclick="transformPokemon(1, 'mega')">
+                                ⚡ Mega
+                            </button>
+                            <button class="transform-btn" id="gmax1Btn" onclick="transformPokemon(1, 'gmax')">
+                                🔴 G-Max
+                            </button>
+                            <button class="transform-btn" id="tera1Btn" onclick="transformPokemon(1, 'tera')">
+                                💎 Tera
+                            </button>
+                        </div>
+                    </div>
+                    
+                    <div class="transform-section">
+                        <h4 id="transform2Title">Player 2 Transformations</h4>
+                        <div class="transform-grid">
+                            <button class="transform-btn" id="mega2Btn" onclick="transformPokemon(2, 'mega')">
+                                ⚡ Mega
+                            </button>
+                            <button class="transform-btn" id="gmax2Btn" onclick="transformPokemon(2, 'gmax')">
+                                🔴 G-Max
+                            </button>
+                            <button class="transform-btn" id="tera2Btn" onclick="transformPokemon(2, 'tera')">
+                                💎 Tera
+                            </button>
+                        </div>
+                    </div>
+                
+                    <div class="moves-section">
+                        <h4 id="moves1Title">Player 1 Moves</h4>
+                        <div class="moves-grid" id="moves1Grid"></div>
+                    </div>
+                    
+                    <div class="moves-section">
+                        <h4 id="moves2Title">Player 2 Moves</h4>
+                        <div class="moves-grid" id="moves2Grid"></div>
+                    </div>
+                    
+                    <div class="control-buttons">
+                        <button class="battle-action-btn" onclick="resetBattle()">
+                            🔄 New Battle
+                        </button>
+                        <button class="battle-action-btn" onclick="closeBattleModal()">
+                            🚪 Exit
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Pokemon Picker Modal -->
+    <div id="pokemonPickerModal" class="pokemon-picker-modal">
+        <div class="pokemon-picker-content">
+            <h3 id="pickerTitle">Select a Pokémon</h3>
+            <div class="pokemon-picker-grid" id="pokemonPickerGrid"></div>
+        </div>
+    </div>
+
+    <!-- User Modal -->
+    <div id="userModal" class="user-modal">
+        <div class="user-modal-content">
+            <h2 id="userModalTitle">Create New Trainer</h2>
+            <form class="user-form" onsubmit="saveUser(event)">
+                <input type="text" id="userName" placeholder="Enter trainer name" required maxlength="20">
+                <label style="color: #666; font-size: 0.9em; margin-top: -5px;">Choose your icon:</label>
+                <div class="emoji-selector" id="emojiSelector"></div>
+                <div class="user-form-buttons">
+                    <button type="button" class="btn-secondary" onclick="closeUserModal()">Cancel</button>
+                    <button type="submit" class="btn-primary">Save</button>
+                </div>
+                <button type="button" class="delete-user-btn" id="deleteUserBtn" style="display: none;" onclick="deleteCurrentUser()">
+                    🗑️ Delete Trainer
+                </button>
+            </form>
+        </div>
+    </div>
+
+    <div class="container">
+        <header>
+            <h1>🎮 Pokémon Index</h1>
+            <div class="username" id="headerUsername">
+                <span id="headerUserIcon">👤</span>
+                <span>Trainer: <span id="headerUserName">Silas</span></span>
+            </div>
+        </header>
+
+        <div class="search-box">
+            <input type="text" id="searchInput" placeholder="Search for a Pokémon...">
+        </div>
+
+        <div class="filter-tabs">
+            <button class="filter-tab active" onclick="filterPokemon('all')" id="allTab">
+                🎮 All Pokémon
+            </button>
+            <button class="filter-tab" onclick="filterPokemon('favorites')" id="favoritesTab" data-async="true">
+                ⭐ Favorites <span id="favCount">(0)</span>
+            </button>
+        </div>
+
+        <div class="region-filters">
+            <button class="region-tab active" onclick="filterByRegion('all')" id="regionAll">All Regions</button>
+            <button class="region-tab" onclick="filterByRegion('kanto')" id="regionKanto">Kanto (Gen 1)</button>
+            <button class="region-tab" onclick="filterByRegion('johto')" id="regionJohto">Johto (Gen 2)</button>
+            <button class="region-tab" onclick="filterByRegion('hoenn')" id="regionHoenn">Hoenn (Gen 3)</button>
+            <button class="region-tab" onclick="filterByRegion('sinnoh')" id="regionSinnoh">Sinnoh (Gen 4)</button>
+            <button class="region-tab" onclick="filterByRegion('unova')" id="regionUnova">Unova (Gen 5)</button>
+            <button class="region-tab" onclick="filterByRegion('kalos')" id="regionKalos">Kalos (Gen 6)</button>
+            <button class="region-tab" onclick="filterByRegion('alola')" id="regionAlola">Alola (Gen 7)</button>
+            <button class="region-tab" onclick="filterByRegion('galar')" id="regionGalar">Galar (Gen 8)</button>
+            <button class="region-tab" onclick="filterByRegion('paldea')" id="regionPaldea">Paldea (Gen 9)</button>
+        </div>
+
+        <div class="pokemon-grid" id="pokemonGrid">
+            <!-- Pokemon cards will be loaded here -->
+        </div>
+
+        <div class="loading" id="loading">Loading Pokémon...</div>
+
+        <div class="load-more" id="loadMoreSection" style="display: none;">
+            <button onclick="loadMorePokemon()">Load More Pokémon</button>
+        </div>
+    </div>
+
+    <!-- Modal -->
+    <div id="pokemonModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header" id="modalHeader">
+                <button class="modal-favorite-btn" id="modalFavoriteBtn" onclick="toggleModalFavorite(event)">
+                    ⭐
+                </button>
+                <button class="shiny-toggle" id="shinyToggle" onclick="toggleShiny(event)" title="Toggle Shiny">
+                    ✨
+                </button>
+                <span class="close" onclick="closeModal()">&times;</span>
+                <h2 id="modalPokemonName" style="font-size: 2.5em; margin-bottom: 10px; text-transform: capitalize;"></h2>
+                <div id="modalPokemonNumber" style="font-size: 1.2em; opacity: 0.9;"></div>
+                <div id="modalPokemonTypes" style="margin-top: 15px;"></div>
+                <div id="formSelector" class="form-selector"></div>
+                <div class="modal-pokemon-image">
+                    <img id="modalPokemonImage" src="" alt="">
+                </div>
+            </div>
+            <div class="modal-body">
+                <div class="flavor-text" id="modalFlavorText"></div>
+                
+                <div class="info-section">
+                    <h3>📊 Basic Info</h3>
+                    <div class="info-row">
+                        <span class="info-label">Height:</span>
+                        <span class="info-value" id="modalHeight"></span>
+                    </div>
+                    <div class="info-row">
+                        <span class="info-label">Weight:</span>
+                        <span class="info-value" id="modalWeight"></span>
+                    </div>
+                    <div class="info-row">
+                        <span class="info-label">Abilities:</span>
+                        <div class="abilities-list" id="modalAbilities"></div>
+                    </div>
+                </div>
+
+                <div class="info-section">
+                    <h3>⚔️ Base Stats</h3>
+                    <div class="stats-container" id="modalStats"></div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let allPokemon = [];
+        let displayedPokemon = [];
+        let currentOffset = 0;
+        const limit = 50; // Increased batch size since we have better concurrency control
+        let currentFilter = 'all';
+        let currentRegion = 'all';
+        let currentModalPokemon = null;
+        let currentForm = 'default';
+        let isShiny = false;
+        let pokemonSpeciesData = null;
+
+        // User Management
+        let users = JSON.parse(localStorage.getItem('pokemonUsers')) || [];
+        let currentUserId = localStorage.getItem('currentUserId') || null;
+        let favorites = [];
+
+        // Region ranges (National Dex numbers)
+        const regionRanges = {
+            kanto: { start: 1, end: 151 },      // Gen 1
+            johto: { start: 152, end: 251 },    // Gen 2
+            hoenn: { start: 252, end: 386 },    // Gen 3
+            sinnoh: { start: 387, end: 493 },   // Gen 4
+            unova: { start: 494, end: 649 },    // Gen 5
+            kalos: { start: 650, end: 721 },    // Gen 6
+            alola: { start: 722, end: 809 },    // Gen 7
+            galar: { start: 810, end: 905 },    // Gen 8
+            paldea: { start: 906, end: 1025 }   // Gen 9
+        };
+
+        const emojiOptions = ['👤', '👨', '👩', '🧑', '👦', '👧', '🧒', '👨‍🦰', '👩‍🦰', '👨‍🦱', '👩‍🦱', '👨‍🦲', '👩‍🦲', '👨‍🦳', '👩‍🦳', '🧔', '🧑‍🦰', '🧑‍🦱'];
+
+        // Test localStorage availability
+        function testLocalStorage() {
+            try {
+                const test = '__storage_test__';
+                localStorage.setItem(test, test);
+                localStorage.removeItem(test);
+                return true;
+            } catch (e) {
+                console.error('localStorage is not available:', e);
+                alert('⚠️ Warning: localStorage is not available. Your data will not be saved between sessions. Please open this file through a web server (http://) instead of directly (file:///).');
+                return false;
+            }
+        }
+
+        const localStorageAvailable = testLocalStorage();
+
+        // Initialize users if empty
+        if (users.length === 0) {
+            console.log('No users found, creating default user');
+            const defaultUser = {
+                id: Date.now().toString(),
+                name: 'Silas',
+                icon: '👤',
+                favorites: []
+            };
+            users.push(defaultUser);
+            currentUserId = defaultUser.id;
+            if (localStorageAvailable) {
+                localStorage.setItem('pokemonUsers', JSON.stringify(users));
+                localStorage.setItem('currentUserId', currentUserId);
+                console.log('Default user saved to localStorage');
+            }
+        } else {
+            console.log(`Loaded ${users.length} users from localStorage`);
+        }
+
+        if (!currentUserId || !users.find(u => u.id === currentUserId)) {
+            currentUserId = users[0].id;
+            if (localStorageAvailable) {
+                localStorage.setItem('currentUserId', currentUserId);
+            }
+        }
+
+        function getCurrentUser() {
+            return users.find(u => u.id === currentUserId);
+        }
+
+        function loadUserFavorites() {
+            const user = getCurrentUser();
+            favorites = user ? (user.favorites || []) : [];
+        }
+
+        function saveUserFavorites() {
+            const user = getCurrentUser();
+            if (user) {
+                user.favorites = favorites;
+                localStorage.setItem('pokemonUsers', JSON.stringify(users));
+            }
+        }
+
+        // Pokémon that have Mega Evolutions (by National Dex number)
+        // Includes official Megas from X/Y/ORAS + anticipated Megas from Legends: Z-A
+        const megaEvolutionIds = new Set([
+            3,   // Venusaur
+            6,   // Charizard (X & Y)
+            9,   // Blastoise
+            15,  // Beedrill
+            18,  // Pidgeot
+            65,  // Alakazam
+            80,  // Slowbro
+            94,  // Gengar
+            115, // Kangaskhan
+            127, // Pinsir
+            130, // Gyarados
+            142, // Aerodactyl
+            150, // Mewtwo (X & Y)
+            181, // Ampharos
+            208, // Steelix
+            212, // Scizor
+            214, // Heracross
+            229, // Houndoom
+            248, // Tyranitar
+            254, // Sceptile
+            257, // Blaziken
+            260, // Swampert
+            282, // Gardevoir
+            302, // Sableye
+            303, // Mawile
+            306, // Aggron
+            308, // Medicham
+            310, // Manectric
+            319, // Sharpedo
+            323, // Camerupt
+            334, // Altaria
+            354, // Banette
+            359, // Absol
+            362, // Glalie
+            373, // Salamence
+            376, // Metagross
+            380, // Latias
+            381, // Latios
+            384, // Rayquaza
+            428, // Lopunny
+            445, // Garchomp
+            448, // Lucario
+            460, // Abomasnow
+            475, // Gallade
+            531, // Audino
+            545, // Scolipede - NEW in Legends: Z-A
+            719  // Diancie
+        ]);
+
+        // Cache for already-fetched Pokémon details
+        const pokemonCache = new Map();
+        const CONCURRENT_REQUESTS = 10; // Number of parallel requests
+
+        // Fetch Pokémon in batches with concurrency control and progressive rendering
+        async function fetchWithConcurrency(urls, concurrency, onProgress = null) {
+            const results = new Array(urls.length);
+            const executing = new Set();
+            
+            for (const [index, url] of urls.entries()) {
+                // Check cache first
+                if (pokemonCache.has(url)) {
+                    const cached = pokemonCache.get(url);
+                    results[index] = cached;
+                    if (onProgress) onProgress(cached, index);
+                    continue;
+                }
+                
+                const promise = (async () => {
+                    try {
+                        const response = await fetch(url);
+                        const data = await response.json();
+                        data.hasMega = megaEvolutionIds.has(data.id);
+                        pokemonCache.set(url, data);
+                        if (onProgress) onProgress(data, index);
+                        return data;
+                    } catch (error) {
+                        console.error('Error fetching:', url, error);
+                        return null;
+                    }
+                })();
+                
+                results[index] = promise;
+                executing.add(promise);
+                
+                promise.finally(() => executing.delete(promise));
+                
+                if (executing.size >= concurrency) {
+                    await Promise.race(executing);
+                }
+            }
+            
+            // Wait for all remaining promises
+            const finalResults = await Promise.all(results.map(r => Promise.resolve(r)));
+            return finalResults;
+        }
+
+        async function fetchPokemon(offset = 0, fetchLimit = limit, progressive = false) {
+            try {
+                const response = await fetch(`https://pokeapi.co/api/v2/pokemon?offset=${offset}&limit=${fetchLimit}`);
+                const data = await response.json();
+                
+                const urls = data.results.map(pokemon => pokemon.url);
+                
+                // Progressive callback to render Pokémon as they load
+                const onProgress = progressive ? (pokemon, index) => {
+                    if (pokemon) {
+                        const grid = document.getElementById('pokemonGrid');
+                        const card = createPokemonCard(pokemon);
+                        grid.appendChild(card);
+                    }
+                } : null;
+                
+                const pokemonDetails = await fetchWithConcurrency(urls, CONCURRENT_REQUESTS, onProgress);
+                
+                return pokemonDetails.filter(p => p !== null);
+            } catch (error) {
+                console.error('Error fetching Pokémon:', error);
+                return [];
+            }
+        }
+
+        function isFavorite(pokemonId) {
+            return favorites.includes(pokemonId);
+        }
+
+        function toggleFavorite(pokemonId) {
+            if (isFavorite(pokemonId)) {
+                favorites = favorites.filter(id => id !== pokemonId);
+            } else {
+                favorites.push(pokemonId);
+            }
+            saveUserFavorites();
+            updateFavoriteCount();
+            
+            // If we're viewing favorites, refresh the display
+            if (currentFilter === 'favorites') {
+                showFilteredPokemon();
+            }
+        }
+
+        function updateFavoriteCount() {
+            document.getElementById('favCount').textContent = `(${favorites.length})`;
+        }
+
+        function createPokemonCard(pokemon) {
+            const card = document.createElement('div');
+            card.className = 'pokemon-card';
+            
+            const types = pokemon.types.map(type => 
+                `<span class="type-badge type-${type.type.name}">${type.type.name}</span>`
+            ).join('');
+            
+            const imageUrl = pokemon.sprites.other['official-artwork'].front_default || 
+                           pokemon.sprites.front_default;
+            
+            const isFav = isFavorite(pokemon.id);
+            const favIcon = isFav ? '❤️' : '🤍';
+            
+            const megaBadge = pokemon.hasMega ? '<div class="mega-badge">⚡ MEGA</div>' : '';
+            
+            card.innerHTML = `
+                ${megaBadge}
+                <button class="favorite-btn ${isFav ? 'favorited' : ''}" data-pokemon-id="${pokemon.id}">
+                    ${favIcon}
+                </button>
+                <div class="pokemon-image">
+                    <img src="${imageUrl}" alt="${pokemon.name}" style="width: 100%; height: 100%; object-fit: contain;">
+                </div>
+                <div class="pokemon-name">${pokemon.name}</div>
+                <div class="pokemon-number">#${String(pokemon.id).padStart(3, '0')}</div>
+                <div class="pokemon-types">${types}</div>
+            `;
+            
+            // Add favorite button click event
+            const favoriteBtn = card.querySelector('.favorite-btn');
+            favoriteBtn.addEventListener('click', (e) => {
+                e.stopPropagation();
+                toggleFavorite(pokemon.id);
+                
+                // Update button appearance
+                const isFavNow = isFavorite(pokemon.id);
+                favoriteBtn.innerHTML = isFavNow ? '❤️' : '🤍';
+                favoriteBtn.classList.toggle('favorited', isFavNow);
+            });
+            
+            // Add click event to open modal
+            card.addEventListener('click', () => openPokemonModal(pokemon));
+            
+            return card;
+        }
+
+        async function openPokemonModal(pokemon) {
+            const modal = document.getElementById('pokemonModal');
+            currentModalPokemon = pokemon;
+            currentForm = 'default';
+            isShiny = false;
+            
+            // Reset shiny toggle
+            document.getElementById('shinyToggle').classList.remove('active');
+            
+            // Set basic info
+            document.getElementById('modalPokemonName').textContent = pokemon.name;
+            document.getElementById('modalPokemonNumber').textContent = `#${String(pokemon.id).padStart(3, '0')}`;
+            
+            // Update modal favorite button
+            const modalFavBtn = document.getElementById('modalFavoriteBtn');
+            const isFav = isFavorite(pokemon.id);
+            modalFavBtn.innerHTML = isFav ? '❤️' : '🤍';
+            modalFavBtn.classList.toggle('favorited', isFav);
+            
+            // Fetch species data to check for varieties (including Megas)
+            try {
+                const speciesResponse = await fetch(`https://pokeapi.co/api/v2/pokemon-species/${pokemon.id}`);
+                pokemonSpeciesData = await speciesResponse.json();
+                
+                // Get English flavor text
+                const flavorTextEntry = pokemonSpeciesData.flavor_text_entries.find(entry => entry.language.name === 'en');
+                if (flavorTextEntry) {
+                    const flavorText = flavorTextEntry.flavor_text.replace(/\f/g, ' ').replace(/\n/g, ' ');
+                    document.getElementById('modalFlavorText').textContent = `"${flavorText}"`;
+                }
+                
+                // Check for different varieties (including Megas)
+                await loadPokemonForms(pokemon, pokemonSpeciesData);
+            } catch (error) {
+                document.getElementById('modalFlavorText').textContent = '"A mysterious Pokémon..."';
+                pokemonSpeciesData = null;
+            }
+            
+            // Load default form data
+            await displayPokemonForm(pokemon);
+            
+            // Show modal
+            modal.style.display = 'block';
+        }
+
+        async function loadPokemonForms(basePokemon, speciesData) {
+            const formSelector = document.getElementById('formSelector');
+            formSelector.innerHTML = '';
+            
+            // Start with base form
+            const forms = [{ name: 'default', data: basePokemon, displayName: 'Normal', spriteKey: getUniqueFormKey(basePokemon) }];
+            
+            // Check for mega evolutions and other forms
+            try {
+                // Fetch all varieties from species data
+                const varietyPromises = speciesData.varieties.map(async (variety) => {
+                    if (!variety.is_default) {
+                        try {
+                            const response = await fetch(variety.pokemon.url);
+                            return await response.json();
+                        } catch {
+                            return null;
+                        }
+                    }
+                    return null;
+                });
+                
+                const varieties = (await Promise.all(varietyPromises)).filter(v => v !== null);
+                
+                varieties.forEach(variety => {
+                    const name = variety.name;
+                    let displayName = name.replace(basePokemon.name + '-', '').replace(/-/g, ' ');
+                    
+                    // Get unique key for this form to detect duplicates
+                    const formKey = getUniqueFormKey(variety);
+                    
+                    // Check if we already have a form with the same sprite/stats (avoid duplicates)
+                    const isDuplicate = forms.some(f => f.spriteKey === formKey);
+                    
+                    if (!isDuplicate) {
+                        // Check if it's a mega evolution
+                        if (name.includes('mega')) {
+                            forms.push({ 
+                                name: name, 
+                                data: variety, 
+                                displayName: displayName,
+                                isMega: true,
+                                spriteKey: formKey
+                            });
+                        } else if (name.includes('alola') || name.includes('galar') || name.includes('hisui') || name.includes('paldea')) {
+                            forms.push({ 
+                                name: name, 
+                                data: variety, 
+                                displayName: displayName,
+                                isRegional: true,
+                                spriteKey: formKey
+                            });
+                        } else if (!name.includes('totem') && !name.includes('starter') && !name.includes('cap')) {
+                            // Add other forms but skip totem, starter variants, and cap pikachu
+                            // Also check if it has meaningful differences (different types, stats, or sprites)
+                            if (hasSignificantDifference(basePokemon, variety)) {
+                                forms.push({ 
+                                    name: name, 
+                                    data: variety, 
+                                    displayName: displayName,
+                                    spriteKey: formKey
+                                });
+                            }
+                        }
+                    }
+                });
+            } catch (error) {
+                console.log('No additional forms found');
+            }
+            
+            // Only show form selector if there are multiple UNIQUE forms
+            if (forms.length > 1) {
+                forms.forEach((form, index) => {
+                    const button = document.createElement('button');
+                    button.className = `form-button ${index === 0 ? 'active' : ''} ${form.isMega ? 'mega' : ''}`;
+                    button.textContent = form.isMega ? `⚡ ${form.displayName}` : form.displayName;
+                    button.onclick = () => switchForm(form.name, form.data);
+                    formSelector.appendChild(button);
+                });
+            }
+        }
+
+        function getUniqueFormKey(pokemon) {
+            // Create a unique key based on sprite URL and base stat total
+            const sprite = pokemon.sprites?.other?.['official-artwork']?.front_default || pokemon.sprites?.front_default || '';
+            const statTotal = pokemon.stats?.reduce((sum, stat) => sum + stat.base_stat, 0) || 0;
+            const types = pokemon.types?.map(t => t.type.name).join(',') || '';
+            return `${sprite}_${statTotal}_${types}`;
+        }
+
+        function hasSignificantDifference(basePokemon, variety) {
+            // Check if types are different
+            const baseTypes = basePokemon.types.map(t => t.type.name).sort().join(',');
+            const variantTypes = variety.types.map(t => t.type.name).sort().join(',');
+            if (baseTypes !== variantTypes) return true;
+            
+            // Check if stats are different
+            const baseStatTotal = basePokemon.stats.reduce((sum, stat) => sum + stat.base_stat, 0);
+            const variantStatTotal = variety.stats.reduce((sum, stat) => sum + stat.base_stat, 0);
+            if (baseStatTotal !== variantStatTotal) return true;
+            
+            // Check if sprites are different
+            const baseSprite = basePokemon.sprites?.other?.['official-artwork']?.front_default || '';
+            const variantSprite = variety.sprites?.other?.['official-artwork']?.front_default || '';
+            if (baseSprite && variantSprite && baseSprite !== variantSprite) return true;
+            
+            return false;
+        }
+
+        async function switchForm(formName, formData) {
+            currentForm = formName;
+            currentModalPokemon = formData;
+            
+            // Update active button
+            document.querySelectorAll('.form-button').forEach(btn => btn.classList.remove('active'));
+            event.target.classList.add('active');
+            
+            await displayPokemonForm(formData);
+        }
+
+        async function displayPokemonForm(pokemon) {
+            // Update image
+            updatePokemonImage(pokemon);
+            
+            // Set types
+            const typesHtml = pokemon.types.map(type => 
+                `<span class="type-badge type-${type.type.name}">${type.type.name}</span>`
+            ).join(' ');
+            document.getElementById('modalPokemonTypes').innerHTML = typesHtml;
+            
+            // Set header background color based on primary type
+            const primaryType = pokemon.types[0].type.name;
+            const typeColors = {
+                fire: 'linear-gradient(135deg, #F08030 0%, #f5a05a 100%)',
+                water: 'linear-gradient(135deg, #6890F0 0%, #8fa9f3 100%)',
+                grass: 'linear-gradient(135deg, #78C850 0%, #96d672 100%)',
+                electric: 'linear-gradient(135deg, #F8D030 0%, #fada5e 100%)',
+                psychic: 'linear-gradient(135deg, #F85888 0%, #fa7aa1 100%)',
+                normal: 'linear-gradient(135deg, #A8A878 0%, #b8b890 100%)',
+                fighting: 'linear-gradient(135deg, #C03028 0%, #d44e47 100%)',
+                flying: 'linear-gradient(135deg, #A890F0 0%, #baa8f3 100%)',
+                poison: 'linear-gradient(135deg, #A040A0 0%, #b45eb4 100%)',
+                ground: 'linear-gradient(135deg, #E0C068 0%, #e8cd84 100%)',
+                rock: 'linear-gradient(135deg, #B8A038 0%, #c9b257 100%)',
+                bug: 'linear-gradient(135deg, #A8B820 0%, #b8c642 100%)',
+                ghost: 'linear-gradient(135deg, #705898 0%, #8a73ad 100%)',
+                steel: 'linear-gradient(135deg, #B8B8D0 0%, #c7c7d9 100%)',
+                ice: 'linear-gradient(135deg, #98D8D8 0%, #afe1e1 100%)',
+                dragon: 'linear-gradient(135deg, #7038F8 0%, #8d5df9 100%)',
+                dark: 'linear-gradient(135deg, #705848 0%, #8a7463 100%)',
+                fairy: 'linear-gradient(135deg, #EE99AC 0%, #f2aebb 100%)'
+            };
+            document.getElementById('modalHeader').style.background = typeColors[primaryType] || 'linear-gradient(135deg, #667eea 0%, #764ba2 100%)';
+            
+            // Set height and weight
+            document.getElementById('modalHeight').textContent = `${(pokemon.height / 10).toFixed(1)} m`;
+            document.getElementById('modalWeight').textContent = `${(pokemon.weight / 10).toFixed(1)} kg`;
+            
+            // Set abilities
+            const abilitiesHtml = pokemon.abilities.map(ability => 
+                `<span class="ability-badge">${ability.ability.name.replace('-', ' ')}</span>`
+            ).join('');
+            document.getElementById('modalAbilities').innerHTML = abilitiesHtml;
+            
+            // Set stats
+            const statsHtml = pokemon.stats.map(stat => {
+                const percentage = (stat.base_stat / 255) * 100;
+                return `
+                    <div class="stat-row">
+                        <div class="stat-name">${stat.stat.name.replace('-', ' ')}</div>
+                        <div class="stat-value">${stat.base_stat}</div>
+                        <div class="stat-bar">
+                            <div class="stat-fill" style="width: ${percentage}%"></div>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+            document.getElementById('modalStats').innerHTML = statsHtml;
+        }
+
+        function updatePokemonImage(pokemon) {
+            let imageUrl;
+            
+            if (isShiny) {
+                imageUrl = pokemon.sprites.other['official-artwork'].front_shiny || 
+                          pokemon.sprites.front_shiny ||
+                          pokemon.sprites.other['official-artwork'].front_default || 
+                          pokemon.sprites.front_default;
+            } else {
+                imageUrl = pokemon.sprites.other['official-artwork'].front_default || 
+                          pokemon.sprites.front_default;
+            }
+            
+            document.getElementById('modalPokemonImage').src = imageUrl;
+        }
+
+        function toggleShiny(event) {
+            event.stopPropagation();
+            isShiny = !isShiny;
+            
+            const shinyToggle = document.getElementById('shinyToggle');
+            shinyToggle.classList.toggle('active', isShiny);
+            
+            if (currentModalPokemon) {
+                updatePokemonImage(currentModalPokemon);
+            }
+        }
+
+        function toggleModalFavorite(event) {
+            event.stopPropagation();
+            if (currentModalPokemon) {
+                toggleFavorite(currentModalPokemon.id);
+                
+                // Update modal button
+                const modalFavBtn = document.getElementById('modalFavoriteBtn');
+                const isFav = isFavorite(currentModalPokemon.id);
+                modalFavBtn.innerHTML = isFav ? '❤️' : '🤍';
+                modalFavBtn.classList.toggle('favorited', isFav);
+                
+                // Update the card in the grid if visible
+                const cardFavBtn = document.querySelector(`.favorite-btn[data-pokemon-id="${currentModalPokemon.id}"]`);
+                if (cardFavBtn) {
+                    cardFavBtn.innerHTML = isFav ? '❤️' : '🤍';
+                    cardFavBtn.classList.toggle('favorited', isFav);
+                }
+            }
+        }
+
+        function closeModal() {
+            document.getElementById('pokemonModal').style.display = 'none';
+            currentModalPokemon = null;
+            currentForm = 'default';
+            isShiny = false;
+            pokemonSpeciesData = null;
+        }
+
+        function displayPokemon(pokemonList) {
+            const grid = document.getElementById('pokemonGrid');
+            pokemonList.forEach(pokemon => {
+                const card = createPokemonCard(pokemon);
+                grid.appendChild(card);
+            });
+        }
+
+        async function filterPokemon(filter) {
+            currentFilter = filter;
+            
+            // Update tab appearance
+            document.getElementById('allTab').classList.toggle('active', filter === 'all');
+            document.getElementById('favoritesTab').classList.toggle('active', filter === 'favorites');
+            
+            // Update visibility of load more button and search
+            const loadMoreSection = document.getElementById('loadMoreSection');
+            const searchInput = document.getElementById('searchInput');
+            
+            if (filter === 'favorites') {
+                loadMoreSection.style.display = 'none';
+                searchInput.value = '';
+                
+                // Load any favorite Pokémon that aren't in allPokemon yet
+                await loadFavoritePokemon();
+            } else if (!searchInput.value && currentRegion === 'all') {
+                loadMoreSection.style.display = 'block';
+            }
+            
+            showFilteredPokemon();
+        }
+
+        async function loadFavoritePokemon() {
+            if (favorites.length === 0) return;
+            
+            // Find favorites that aren't loaded yet
+            const loadedIds = new Set(allPokemon.map(p => p.id));
+            const unloadedFavorites = favorites.filter(id => !loadedIds.has(id));
+            
+            if (unloadedFavorites.length === 0) return;
+            
+            // Show loading indicator
+            document.getElementById('loading').style.display = 'block';
+            
+            try {
+                // Use concurrency-controlled fetching for favorites too
+                const urls = unloadedFavorites.map(id => `https://pokeapi.co/api/v2/pokemon/${id}`);
+                const newFavorites = await fetchWithConcurrency(urls, CONCURRENT_REQUESTS);
+                
+                // Add to allPokemon and sort by ID
+                allPokemon = [...allPokemon, ...newFavorites.filter(p => p !== null)].sort((a, b) => a.id - b.id);
+            } catch (error) {
+                console.error('Error loading favorite Pokémon:', error);
+            }
+            
+            document.getElementById('loading').style.display = 'none';
+        }
+
+        function filterByRegion(region) {
+            currentRegion = region;
+            
+            // Update region tab appearance
+            document.querySelectorAll('.region-tab').forEach(tab => {
+                tab.classList.remove('active');
+            });
+            document.getElementById('region' + region.charAt(0).toUpperCase() + region.slice(1)).classList.add('active');
+            
+            // Hide load more when filtering by region (except 'all')
+            const loadMoreSection = document.getElementById('loadMoreSection');
+            const searchInput = document.getElementById('searchInput');
+            
+            if (region !== 'all') {
+                loadMoreSection.style.display = 'none';
+                searchInput.value = '';
+            } else if (currentFilter === 'all' && !searchInput.value) {
+                loadMoreSection.style.display = 'block';
+            }
+            
+            showFilteredPokemon();
+        }
+
+        function getPokemonInRegion(pokemonList, region) {
+            if (region === 'all') return pokemonList;
+            
+            const range = regionRanges[region];
+            if (!range) return pokemonList;
+            
+            return pokemonList.filter(p => p.id >= range.start && p.id <= range.end);
+        }
+
+        function showFilteredPokemon() {
+            const grid = document.getElementById('pokemonGrid');
+            grid.innerHTML = '';
+            
+            let pokemonToShow = allPokemon;
+            
+            // Apply region filter first
+            pokemonToShow = getPokemonInRegion(pokemonToShow, currentRegion);
+            
+            // Then apply favorites filter
+            if (currentFilter === 'favorites') {
+                pokemonToShow = pokemonToShow.filter(p => favorites.includes(p.id));
+                
+                if (pokemonToShow.length === 0) {
+                    const regionText = currentRegion !== 'all' 
+                        ? ` in ${currentRegion.charAt(0).toUpperCase() + currentRegion.slice(1)}` 
+                        : '';
+                    grid.innerHTML = `
+                        <div class="favorites-empty">
+                            <div class="favorites-empty-icon">💫</div>
+                            <div>No favorites${regionText} yet!</div>
+                            <div style="font-size: 0.9em; margin-top: 10px; opacity: 0.8;">
+                                Click the heart icon on any Pokémon to add it to your favorites.
+                            </div>
+                        </div>
+                    `;
+                    return;
+                }
+            }
+            
+            if (pokemonToShow.length === 0) {
+                grid.innerHTML = `
+                    <div class="favorites-empty">
+                        <div class="favorites-empty-icon">🔍</div>
+                        <div>No Pokémon loaded from this region yet!</div>
+                        <div style="font-size: 0.9em; margin-top: 10px; opacity: 0.8;">
+                            Load more Pokémon or select "All Regions" to see everything.
+                        </div>
+                    </div>
+                `;
+                return;
+            }
+            
+            displayPokemon(pokemonToShow);
+        }
+
+        async function loadMorePokemon() {
+            document.getElementById('loading').style.display = 'block';
+            document.getElementById('loading').textContent = 'Loading more Pokémon...';
+            currentOffset += limit;
+            
+            // Use progressive loading for "load more" as well
+            const newPokemon = await fetchPokemon(currentOffset, limit, true);
+            allPokemon = [...allPokemon, ...newPokemon];
+            // Don't call displayPokemon since progressive rendering already added cards
+            
+            document.getElementById('loading').style.display = 'none';
+        }
+
+        // User Management Functions
+        function updateUserDisplay() {
+            const user = getCurrentUser();
+            if (user) {
+                document.getElementById('currentUserIcon').textContent = user.icon;
+                document.getElementById('currentUserName').textContent = user.name;
+                document.getElementById('headerUserIcon').textContent = user.icon;
+                document.getElementById('headerUserName').textContent = user.name;
+                document.title = `Pokémon Index - ${user.name}`;
+                loadUserFavorites();
+                updateFavoriteCount();
+                renderUserList();
+            }
+        }
+
+        function renderUserList() {
+            const userList = document.getElementById('userList');
+            userList.innerHTML = '';
+            
+            users.forEach(user => {
+                const userItem = document.createElement('div');
+                userItem.className = `user-item ${user.id === currentUserId ? 'active' : ''}`;
+                userItem.innerHTML = `
+                    <span class="user-icon">${user.icon}</span>
+                    <div class="user-info">
+                        <div class="user-name">${user.name}</div>
+                        <div class="user-stats">${user.favorites?.length || 0} favorites</div>
+                    </div>
+                    <button class="edit-btn" onclick="event.stopPropagation(); openEditUserModal('${user.id}')">✏️</button>
+                `;
+                userItem.onclick = () => switchUser(user.id);
+                userList.appendChild(userItem);
+            });
+        }
+
+        async function switchUser(userId) {
+            currentUserId = userId;
+            localStorage.setItem('currentUserId', userId);
+            updateUserDisplay();
+            
+            // Refresh the display
+            const grid = document.getElementById('pokemonGrid');
+            grid.innerHTML = '';
+            
+            if (currentFilter === 'favorites') {
+                await loadFavoritePokemon();
+                showFilteredPokemon();
+            } else {
+                displayPokemon(allPokemon);
+            }
+            
+            toggleUserDropdown();
+        }
+
+        function toggleUserDropdown() {
+            const dropdown = document.getElementById('userDropdown');
+            dropdown.classList.toggle('show');
+        }
+
+        // Close dropdown when clicking outside
+        document.addEventListener('click', (e) => {
+            const userSelector = document.querySelector('.user-selector');
+            const dropdown = document.getElementById('userDropdown');
+            
+            if (userSelector && !userSelector.contains(e.target)) {
+                dropdown.classList.remove('show');
+            }
+        });
+
+        let editingUserId = null;
+
+        function openAddUserModal() {
+            const modal = document.getElementById('userModal');
+            const deleteBtn = document.getElementById('deleteUserBtn');
+            
+            editingUserId = null;
+            document.getElementById('userModalTitle').textContent = 'Create New Trainer';
+            document.getElementById('userName').value = '';
+            deleteBtn.style.display = 'none';
+            
+            renderEmojiSelector();
+            modal.style.display = 'block';
+        }
+
+        function openEditUserModal(userId) {
+            const modal = document.getElementById('userModal');
+            const deleteBtn = document.getElementById('deleteUserBtn');
+            const user = users.find(u => u.id === userId);
+            
+            if (!user) return;
+            
+            editingUserId = userId;
+            document.getElementById('userModalTitle').textContent = 'Edit Trainer';
+            document.getElementById('userName').value = user.name;
+            deleteBtn.style.display = 'block';
+            
+            renderEmojiSelector(user.icon);
+            modal.style.display = 'block';
+        }
+
+        function renderEmojiSelector(selectedIcon = null) {
+            const selector = document.getElementById('emojiSelector');
+            selector.innerHTML = '';
+            
+            emojiOptions.forEach((emoji, index) => {
+                const option = document.createElement('div');
+                const isSelected = selectedIcon ? emoji === selectedIcon : index === 0;
+                option.className = `emoji-option ${isSelected ? 'selected' : ''}`;
+                option.textContent = emoji;
+                option.onclick = () => selectEmoji(emoji);
+                selector.appendChild(option);
+            });
+        }
+
+        function selectEmoji(emoji) {
+            document.querySelectorAll('.emoji-option').forEach(opt => {
+                opt.classList.toggle('selected', opt.textContent === emoji);
+            });
+        }
+
+        function saveUser(event) {
+            event.preventDefault();
+            
+            const name = document.getElementById('userName').value.trim();
+            if (!name) return;
+            
+            const selectedEmoji = document.querySelector('.emoji-option.selected');
+            const icon = selectedEmoji ? selectedEmoji.textContent : '👤';
+            
+            if (editingUserId) {
+                // Edit existing user
+                const user = users.find(u => u.id === editingUserId);
+                if (user) {
+                    user.name = name;
+                    user.icon = icon;
+                    localStorage.setItem('pokemonUsers', JSON.stringify(users));
+                    
+                    // Update display if editing current user
+                    if (editingUserId === currentUserId) {
+                        updateUserDisplay();
+                    } else {
+                        renderUserList();
+                    }
+                }
+            } else {
+                // Create new user
+                const newUser = {
+                    id: Date.now().toString(),
+                    name: name,
+                    icon: icon,
+                    favorites: []
+                };
+                
+                users.push(newUser);
+                localStorage.setItem('pokemonUsers', JSON.stringify(users));
+                
+                // Switch to new user
+                switchUser(newUser.id);
+            }
+            
+            closeUserModal();
+        }
+
+        function closeUserModal() {
+            document.getElementById('userModal').style.display = 'none';
+        }
+
+        function deleteCurrentUser() {
+            if (users.length <= 1) {
+                alert('You must have at least one trainer!');
+                return;
+            }
+            
+            const user = users.find(u => u.id === editingUserId);
+            if (!user) return;
+            
+            if (confirm(`Are you sure you want to delete trainer "${user.name}"? This action cannot be undone.`)) {
+                users = users.filter(u => u.id !== editingUserId);
+                localStorage.setItem('pokemonUsers', JSON.stringify(users));
+                
+                // If deleting current user, switch to first remaining user
+                if (editingUserId === currentUserId) {
+                    switchUser(users[0].id);
+                } else {
+                    renderUserList();
+                }
+                
+                closeUserModal();
+            }
+        }
+
+        // Close modal when clicking outside
+        window.onclick = function(event) {
+            const pokemonModal = document.getElementById('pokemonModal');
+            const userModal = document.getElementById('userModal');
+            
+            if (event.target === pokemonModal) {
+                closeModal();
+            }
+            if (event.target === userModal) {
+                closeUserModal();
+            }
+        }
+
+        async function init() {
+            // Initialize user display
+            updateUserDisplay();
+            
+            // Use progressive loading - Pokémon appear as they load
+            document.getElementById('loading').textContent = 'Loading Pokémon...';
+            const pokemon = await fetchPokemon(0, limit, true); // true = progressive rendering
+            allPokemon = pokemon;
+            displayedPokemon = pokemon;
+            
+            // Don't call displayPokemon since progressive rendering already added cards
+            updateFavoriteCount();
+            
+            document.getElementById('loading').style.display = 'none';
+            document.getElementById('loadMoreSection').style.display = 'block';
+        }
+
+        // Search functionality with API lookup
+        let searchTimeout;
+        let isSearching = false;
+        
+        document.getElementById('searchInput').addEventListener('input', (e) => {
+            const searchTerm = e.target.value.toLowerCase().trim();
+            const grid = document.getElementById('pokemonGrid');
+            const loadMoreSection = document.getElementById('loadMoreSection');
+            
+            // Clear previous timeout
+            clearTimeout(searchTimeout);
+            
+            // Reset filters when searching
+            if (searchTerm) {
+                if (currentFilter === 'favorites') {
+                    currentFilter = 'all';
+                    document.getElementById('allTab').classList.add('active');
+                    document.getElementById('favoritesTab').classList.remove('active');
+                }
+                if (currentRegion !== 'all') {
+                    currentRegion = 'all';
+                    document.querySelectorAll('.region-tab').forEach(tab => tab.classList.remove('active'));
+                    document.getElementById('regionAll').classList.add('active');
+                }
+            }
+            
+            if (!searchTerm) {
+                // If search is empty, show filtered pokemon based on current filters
+                isSearching = false;
+                grid.innerHTML = '';
+                showFilteredPokemon();
+                if (currentFilter === 'all' && currentRegion === 'all') {
+                    loadMoreSection.style.display = 'block';
+                }
+                return;
+            }
+            
+            isSearching = true;
+            loadMoreSection.style.display = 'none';
+            
+            // Debounce the search
+            searchTimeout = setTimeout(async () => {
+                grid.innerHTML = '';
+                
+                // First, filter from already loaded pokemon
+                const filteredPokemon = allPokemon.filter(pokemon => 
+                    pokemon.name.toLowerCase().includes(searchTerm) ||
+                    String(pokemon.id).includes(searchTerm)
+                );
+                
+                // If found in loaded pokemon, display them
+                if (filteredPokemon.length > 0) {
+                    displayPokemon(filteredPokemon);
+                } else {
+                    // Try to fetch directly from API by name or number
+                    try {
+                        document.getElementById('loading').style.display = 'block';
+                        const response = await fetch(`https://pokeapi.co/api/v2/pokemon/${searchTerm}`);
+                        
+                        if (response.ok) {
+                            const pokemon = await response.json();
+                            // Add to our collection if not already there
+                            if (!allPokemon.find(p => p.id === pokemon.id)) {
+                                allPokemon.push(pokemon);
+                                // Keep sorted by ID
+                                allPokemon.sort((a, b) => a.id - b.id);
+                            }
+                            grid.innerHTML = '';
+                            displayPokemon([pokemon]);
+                        } else {
+                            grid.innerHTML = '<div style="grid-column: 1/-1; text-align: center; color: white; font-size: 1.2em; padding: 40px;">❌ No Pokémon found. Try another name or number!</div>';
+                        }
+                        document.getElementById('loading').style.display = 'none';
+                    } catch (error) {
+                        console.error('Search error:', error);
+                        grid.innerHTML = '<div style="grid-column: 1/-1; text-align: center; color: white; font-size: 1.2em; padding: 40px;">❌ No Pokémon found. Try another name or number!</div>';
+                        document.getElementById('loading').style.display = 'none';
+                    }
+                }
+            }, 300); // Wait 300ms after user stops typing
+        });
+
+        // Battle Simulator
+        let battlePokemon1 = null;
+        let battlePokemon2 = null;
+        let battleHP1 = 0;
+        let battleHP2 = 0;
+        let maxHP1 = 0;
+        let maxHP2 = 0;
+        let currentPickerSlot = 0;
+        let battleInProgress = false;
+        
+        // Store original stats (don't modify the actual Pokemon objects!)
+        let pokemon1OriginalStats = null;
+        let pokemon2OriginalStats = null;
+        let pokemon1CurrentStats = null;
+        let pokemon2CurrentStats = null;
+        
+        // Transformation states
+        let transform1Used = { mega: false, gmax: false, tera: false };
+        let transform2Used = { mega: false, gmax: false, tera: false };
+        let pokemon1Transform = null; // 'mega', 'gmax', 'tera', or null
+        let pokemon2Transform = null;
+        let pokemon1TeraType = null;
+        let pokemon2TeraType = null;
+
+        // Type effectiveness chart
+        const typeEffectiveness = {
+            normal: { rock: 0.5, ghost: 0, steel: 0.5 },
+            fire: { fire: 0.5, water: 0.5, grass: 2, ice: 2, bug: 2, rock: 0.5, dragon: 0.5, steel: 2 },
+            water: { fire: 2, water: 0.5, grass: 0.5, ground: 2, rock: 2, dragon: 0.5 },
+            electric: { water: 2, electric: 0.5, grass: 0.5, ground: 0, flying: 2, dragon: 0.5 },
+            grass: { fire: 0.5, water: 2, grass: 0.5, poison: 0.5, ground: 2, flying: 0.5, bug: 0.5, rock: 2, dragon: 0.5, steel: 0.5 },
+            ice: { fire: 0.5, water: 0.5, grass: 2, ice: 0.5, ground: 2, flying: 2, dragon: 2, steel: 0.5 },
+            fighting: { normal: 2, ice: 2, poison: 0.5, flying: 0.5, psychic: 0.5, bug: 0.5, rock: 2, ghost: 0, dark: 2, steel: 2, fairy: 0.5 },
+            poison: { grass: 2, poison: 0.5, ground: 0.5, rock: 0.5, ghost: 0.5, steel: 0, fairy: 2 },
+            ground: { fire: 2, electric: 2, grass: 0.5, poison: 2, flying: 0, bug: 0.5, rock: 2, steel: 2 },
+            flying: { electric: 0.5, grass: 2, fighting: 2, bug: 2, rock: 0.5, steel: 0.5 },
+            psychic: { fighting: 2, poison: 2, psychic: 0.5, dark: 0, steel: 0.5 },
+            bug: { fire: 0.5, grass: 2, fighting: 0.5, poison: 0.5, flying: 0.5, psychic: 2, ghost: 0.5, dark: 2, steel: 0.5, fairy: 0.5 },
+            rock: { fire: 2, ice: 2, fighting: 0.5, ground: 0.5, flying: 2, bug: 2, steel: 0.5 },
+            ghost: { normal: 0, psychic: 2, ghost: 2, dark: 0.5 },
+            dragon: { dragon: 2, steel: 0.5, fairy: 0 },
+            dark: { fighting: 0.5, psychic: 2, ghost: 2, dark: 0.5, fairy: 0.5 },
+            steel: { fire: 0.5, water: 0.5, electric: 0.5, ice: 2, rock: 2, steel: 0.5, fairy: 2 },
+            fairy: { fire: 0.5, fighting: 2, poison: 0.5, dragon: 2, dark: 2, steel: 0.5 }
+        };
+
+        function getTypeEffectiveness(attackerTypes, defenderTypes) {
+            let effectiveness = 1;
+            
+            // Check each attacker type against each defender type
+            attackerTypes.forEach(attackType => {
+                defenderTypes.forEach(defenseType => {
+                    const matchup = typeEffectiveness[attackType];
+                    if (matchup && matchup[defenseType] !== undefined) {
+                        effectiveness *= matchup[defenseType];
+                    }
+                });
+            });
+            
+            return effectiveness;
+        }
+
+        function getEffectivenessText(effectiveness) {
+            if (effectiveness === 0) return "It has no effect...";
+            if (effectiveness >= 4) return "It's extremely effective!";
+            if (effectiveness >= 2) return "It's super effective!";
+            if (effectiveness <= 0.25) return "It's extremely ineffective...";
+            if (effectiveness <= 0.5) return "It's not very effective...";
+            return "";
+        }
+
+        // Move database by type
+        const movesByType = {
+            normal: [
+                { name: 'Tackle', power: 40, accuracy: 100 },
+                { name: 'Body Slam', power: 85, accuracy: 100 },
+                { name: 'Hyper Beam', power: 150, accuracy: 90 },
+                { name: 'Quick Attack', power: 40, accuracy: 100 }
+            ],
+            fire: [
+                { name: 'Ember', power: 40, accuracy: 100 },
+                { name: 'Flamethrower', power: 90, accuracy: 100 },
+                { name: 'Fire Blast', power: 110, accuracy: 85 },
+                { name: 'Flame Wheel', power: 60, accuracy: 100 }
+            ],
+            water: [
+                { name: 'Water Gun', power: 40, accuracy: 100 },
+                { name: 'Surf', power: 90, accuracy: 100 },
+                { name: 'Hydro Pump', power: 110, accuracy: 80 },
+                { name: 'Aqua Tail', power: 90, accuracy: 90 }
+            ],
+            electric: [
+                { name: 'Thunder Shock', power: 40, accuracy: 100 },
+                { name: 'Thunderbolt', power: 90, accuracy: 100 },
+                { name: 'Thunder', power: 110, accuracy: 70 },
+                { name: 'Spark', power: 65, accuracy: 100 }
+            ],
+            grass: [
+                { name: 'Vine Whip', power: 45, accuracy: 100 },
+                { name: 'Solar Beam', power: 120, accuracy: 100 },
+                { name: 'Energy Ball', power: 90, accuracy: 100 },
+                { name: 'Razor Leaf', power: 55, accuracy: 95 }
+            ],
+            ice: [
+                { name: 'Ice Beam', power: 90, accuracy: 100 },
+                { name: 'Blizzard', power: 110, accuracy: 70 },
+                { name: 'Ice Punch', power: 75, accuracy: 100 },
+                { name: 'Icicle Spear', power: 25, accuracy: 100 }
+            ],
+            fighting: [
+                { name: 'Karate Chop', power: 50, accuracy: 100 },
+                { name: 'Close Combat', power: 120, accuracy: 100 },
+                { name: 'Brick Break', power: 75, accuracy: 100 },
+                { name: 'Dynamic Punch', power: 100, accuracy: 50 }
+            ],
+            poison: [
+                { name: 'Poison Sting', power: 15, accuracy: 100 },
+                { name: 'Sludge Bomb', power: 90, accuracy: 100 },
+                { name: 'Poison Jab', power: 80, accuracy: 100 },
+                { name: 'Acid', power: 40, accuracy: 100 }
+            ],
+            ground: [
+                { name: 'Earthquake', power: 100, accuracy: 100 },
+                { name: 'Dig', power: 80, accuracy: 100 },
+                { name: 'Earth Power', power: 90, accuracy: 100 },
+                { name: 'Mud Shot', power: 55, accuracy: 95 }
+            ],
+            flying: [
+                { name: 'Wing Attack', power: 60, accuracy: 100 },
+                { name: 'Aerial Ace', power: 60, accuracy: 100 },
+                { name: 'Brave Bird', power: 120, accuracy: 100 },
+                { name: 'Air Slash', power: 75, accuracy: 95 }
+            ],
+            psychic: [
+                { name: 'Confusion', power: 50, accuracy: 100 },
+                { name: 'Psychic', power: 90, accuracy: 100 },
+                { name: 'Psybeam', power: 65, accuracy: 100 },
+                { name: 'Future Sight', power: 120, accuracy: 100 }
+            ],
+            bug: [
+                { name: 'Bug Bite', power: 60, accuracy: 100 },
+                { name: 'X-Scissor', power: 80, accuracy: 100 },
+                { name: 'Bug Buzz', power: 90, accuracy: 100 },
+                { name: 'Leech Life', power: 80, accuracy: 100 }
+            ],
+            rock: [
+                { name: 'Rock Throw', power: 50, accuracy: 90 },
+                { name: 'Rock Slide', power: 75, accuracy: 90 },
+                { name: 'Stone Edge', power: 100, accuracy: 80 },
+                { name: 'Power Gem', power: 80, accuracy: 100 }
+            ],
+            ghost: [
+                { name: 'Shadow Ball', power: 80, accuracy: 100 },
+                { name: 'Shadow Punch', power: 60, accuracy: 100 },
+                { name: 'Phantom Force', power: 90, accuracy: 100 },
+                { name: 'Lick', power: 30, accuracy: 100 }
+            ],
+            dragon: [
+                { name: 'Dragon Claw', power: 80, accuracy: 100 },
+                { name: 'Dragon Pulse', power: 85, accuracy: 100 },
+                { name: 'Outrage', power: 120, accuracy: 100 },
+                { name: 'Draco Meteor', power: 130, accuracy: 90 }
+            ],
+            dark: [
+                { name: 'Bite', power: 60, accuracy: 100 },
+                { name: 'Crunch', power: 80, accuracy: 100 },
+                { name: 'Dark Pulse', power: 80, accuracy: 100 },
+                { name: 'Knock Off', power: 65, accuracy: 100 }
+            ],
+            steel: [
+                { name: 'Iron Tail', power: 100, accuracy: 75 },
+                { name: 'Flash Cannon', power: 80, accuracy: 100 },
+                { name: 'Metal Claw', power: 50, accuracy: 95 },
+                { name: 'Steel Beam', power: 140, accuracy: 95 }
+            ],
+            fairy: [
+                { name: 'Fairy Wind', power: 40, accuracy: 100 },
+                { name: 'Moonblast', power: 95, accuracy: 100 },
+                { name: 'Dazzling Gleam', power: 80, accuracy: 100 },
+                { name: 'Play Rough', power: 90, accuracy: 90 }
+            ]
+        };
+
+        function getPokemonLevel(pokemon) {
+            // Calculate level based on base stat total (BST)
+            const baseStatTotal = pokemon.stats.reduce((sum, stat) => sum + stat.base_stat, 0);
+            
+            // Legendary/Pseudo-legendary (600+ BST) = Level 70-100
+            // Fully evolved (500-599 BST) = Level 50-69
+            // Mid evolution (400-499 BST) = Level 30-49
+            // Basic (300-399 BST) = Level 15-29
+            // Weak (<300 BST) = Level 5-14
+            
+            if (baseStatTotal >= 600) return 'legendary'; // 70-100
+            if (baseStatTotal >= 500) return 'high';      // 50-69
+            if (baseStatTotal >= 400) return 'medium';    // 30-49
+            if (baseStatTotal >= 300) return 'low';       // 15-29
+            return 'basic';                                // 5-14
+        }
+
+        function getPokemonMoves(pokemon) {
+            const types = pokemon.types.map(t => t.type.name);
+            const level = getPokemonLevel(pokemon);
+            const moves = [];
+            
+            // Get moves from primary type based on level
+            const primaryMoves = movesByType[types[0]] || movesByType['normal'];
+            
+            // Get secondary type moves if available
+            const secondaryMoves = (types.length > 1 && movesByType[types[1]]) 
+                ? movesByType[types[1]] 
+                : null;
+            
+            // Level-based move selection (no duplicates!)
+            if (level === 'legendary' || level === 'high') {
+                // High level: powerful moveset with variety
+                moves.push(primaryMoves[1]); // Medium primary
+                moves.push(primaryMoves[2]); // Strong primary
+                if (secondaryMoves) {
+                    moves.push(secondaryMoves[2]); // Strong secondary
+                    moves.push(secondaryMoves[1]); // Medium secondary
+                } else {
+                    moves.push(primaryMoves[3]); // Another primary
+                    moves.push(primaryMoves[0]); // Weak primary for variety
+                }
+                
+            } else if (level === 'medium') {
+                // Mid level: balanced moveset
+                moves.push(primaryMoves[0]); // Weak primary
+                moves.push(primaryMoves[1]); // Medium primary
+                moves.push(primaryMoves[2]); // Strong primary
+                if (secondaryMoves) {
+                    moves.push(secondaryMoves[1]); // Medium secondary
+                } else {
+                    moves.push(primaryMoves[3]); // Another primary
+                }
+                
+            } else {
+                // Low/Basic level: learning moves, more variety
+                moves.push(primaryMoves[0]); // Weak primary
+                moves.push(primaryMoves[1]); // Medium primary
+                if (secondaryMoves) {
+                    moves.push(secondaryMoves[0]); // Weak secondary
+                    moves.push(secondaryMoves[1]); // Medium secondary
+                } else {
+                    moves.push(primaryMoves[3]); // Another primary
+                    moves.push(primaryMoves[2]); // Strong primary (learns 1 strong move)
+                }
+            }
+            
+            return moves.slice(0, 4);
+        }
+
+        function openBattleModal() {
+            document.getElementById('battleModal').style.display = 'block';
+            
+            // Set trainer names
+            const users = JSON.parse(localStorage.getItem('pokemonUsers')) || [];
+            if (users.length >= 1) {
+                document.getElementById('trainer1Name').textContent = `${users[0].icon} ${users[0].name}`;
+            }
+            if (users.length >= 2) {
+                document.getElementById('trainer2Name').textContent = `${users[1].icon} ${users[1].name}`;
+            }
+        }
+
+        function closeBattleModal() {
+            document.getElementById('battleModal').style.display = 'none';
+            resetBattle();
+        }
+
+        function openPokemonPicker(slot) {
+            currentPickerSlot = slot;
+            const modal = document.getElementById('pokemonPickerModal');
+            const grid = document.getElementById('pokemonPickerGrid');
+            
+            document.getElementById('pickerTitle').textContent = `Select Pokémon for Trainer ${slot}`;
+            
+            grid.innerHTML = '';
+            
+            // Show all loaded Pokemon
+            allPokemon.forEach(pokemon => {
+                const card = document.createElement('div');
+                card.className = 'picker-pokemon-card';
+                
+                const imageUrl = pokemon.sprites.other['official-artwork'].front_default || 
+                               pokemon.sprites.front_default;
+                
+                const types = pokemon.types.map(t => 
+                    `<span class="type-badge type-${t.type.name}" style="font-size: 0.7em; padding: 2px 8px;">${t.type.name}</span>`
+                ).join(' ');
+                
+                card.innerHTML = `
+                    <img src="${imageUrl}" alt="${pokemon.name}">
+                    <div class="picker-pokemon-name">${pokemon.name}</div>
+                    <div style="font-size: 0.8em; color: #666; margin-bottom: 5px;">#${String(pokemon.id).padStart(3, '0')}</div>
+                    <div style="display: flex; gap: 3px; justify-content: center; flex-wrap: wrap;">${types}</div>
+                `;
+                
+                card.onclick = () => selectPokemonForBattle(pokemon, slot);
+                grid.appendChild(card);
+            });
+            
+            modal.style.display = 'block';
+        }
+
+        function selectPokemonForBattle(pokemon, slot) {
+            // Create a deep copy of the Pokemon to avoid modifying the original
+            const pokemonCopy = JSON.parse(JSON.stringify(pokemon));
+            
+            if (slot === 1) {
+                battlePokemon1 = pokemonCopy;
+                updatePokemonSelector(1, pokemonCopy);
+            } else {
+                battlePokemon2 = pokemonCopy;
+                updatePokemonSelector(2, pokemonCopy);
+            }
+            
+            document.getElementById('pokemonPickerModal').style.display = 'none';
+            
+            // Enable battle button if both Pokemon selected
+            if (battlePokemon1 && battlePokemon2) {
+                document.getElementById('battleStartBtn').disabled = false;
+            }
+        }
+
+        function updatePokemonSelector(slot, pokemon) {
+            const selector = document.getElementById(`pokemon${slot}Selector`);
+            const imageUrl = pokemon.sprites.other['official-artwork'].front_default || 
+                           pokemon.sprites.front_default;
+            
+            const attack = pokemon.stats.find(s => s.stat.name === 'attack').base_stat;
+            const defense = pokemon.stats.find(s => s.stat.name === 'defense').base_stat;
+            const hp = pokemon.stats.find(s => s.stat.name === 'hp').base_stat;
+            const baseStatTotal = pokemon.stats.reduce((sum, stat) => sum + stat.base_stat, 0);
+            
+            const types = pokemon.types.map(t => 
+                `<span class="type-badge type-${t.type.name}" style="font-size: 0.75em; padding: 3px 10px;">${t.type.name}</span>`
+            ).join(' ');
+            
+            const level = getPokemonLevel(pokemon);
+            const levelLabels = {
+                'legendary': '⭐ Legendary',
+                'high': '🔥 High Tier',
+                'medium': '💪 Mid Tier',
+                'low': '📈 Low Tier',
+                'basic': '🌱 Basic'
+            };
+            
+            selector.innerHTML = `
+                <div class="selected-pokemon">
+                    <img src="${imageUrl}" alt="${pokemon.name}">
+                    <div class="selected-pokemon-info">
+                        <div class="selected-pokemon-name">${pokemon.name}</div>
+                        <div style="margin: 5px 0;">${types}</div>
+                        <div style="font-size: 0.85em; opacity: 0.8; margin: 3px 0;">${levelLabels[level]} (BST: ${baseStatTotal})</div>
+                        <div class="selected-pokemon-stats">
+                            HP: ${hp} | ATK: ${attack} | DEF: ${defense}
+                        </div>
+                    </div>
+                </div>
+            `;
+            selector.classList.add('selected');
+        }
+
+        function startBattle() {
+            if (!battlePokemon1 || !battlePokemon2) return;
+            
+            battleInProgress = true;
+            
+            // Store original stats (deep copy so transformations don't affect original)
+            pokemon1OriginalStats = JSON.parse(JSON.stringify(battlePokemon1.stats));
+            pokemon2OriginalStats = JSON.parse(JSON.stringify(battlePokemon2.stats));
+            pokemon1CurrentStats = JSON.parse(JSON.stringify(battlePokemon1.stats));
+            pokemon2CurrentStats = JSON.parse(JSON.stringify(battlePokemon2.stats));
+            
+            // Reset transformation states
+            transform1Used = { mega: false, gmax: false, tera: false };
+            transform2Used = { mega: false, gmax: false, tera: false };
+            pokemon1Transform = null;
+            pokemon2Transform = null;
+            pokemon1TeraType = null;
+            pokemon2TeraType = null;
+            
+            // Hide setup, show arena
+            document.getElementById('battleSetup').style.display = 'none';
+            document.getElementById('battleArena').style.display = 'block';
+            
+            // Initialize HP
+            maxHP1 = battlePokemon1.stats.find(s => s.stat.name === 'hp').base_stat;
+            maxHP2 = battlePokemon2.stats.find(s => s.stat.name === 'hp').base_stat;
+            battleHP1 = maxHP1;
+            battleHP2 = maxHP2;
+            
+            // Setup battle display
+            setupBattlePokemon(1, battlePokemon1);
+            setupBattlePokemon(2, battlePokemon2);
+            
+            // Load moves for both Pokemon
+            loadPokemonMoves(1, battlePokemon1);
+            loadPokemonMoves(2, battlePokemon2);
+            
+            // Enable transformation buttons
+            enableTransformButtons(1);
+            enableTransformButtons(2);
+            
+            // Clear log
+            document.getElementById('battleLog').innerHTML = '';
+            addBattleLog('⚔️ Battle Start!');
+            addBattleLog(`${battlePokemon1.name} vs ${battlePokemon2.name}!`);
+        }
+
+        function enableTransformButtons(slot) {
+            const pokemon = slot === 1 ? battlePokemon1 : battlePokemon2;
+            const hasMega = megaEvolutionIds.has(pokemon.id);
+            
+            // Mega button - only for Pokemon with Mega Evolutions
+            const megaBtn = document.getElementById(`mega${slot}Btn`);
+            megaBtn.disabled = !hasMega;
+            megaBtn.classList.remove('used');
+            
+            // Gmax button - available for all (simplified)
+            const gmaxBtn = document.getElementById(`gmax${slot}Btn`);
+            gmaxBtn.disabled = false;
+            gmaxBtn.classList.remove('used');
+            
+            // Tera button - available for all
+            const teraBtn = document.getElementById(`tera${slot}Btn`);
+            teraBtn.disabled = false;
+            teraBtn.classList.remove('used');
+        }
+
+        function transformPokemon(slot, type) {
+            if (!battleInProgress) return;
+            
+            const pokemon = slot === 1 ? battlePokemon1 : battlePokemon2;
+            const transformUsed = slot === 1 ? transform1Used : transform2Used;
+            const currentTransform = slot === 1 ? pokemon1Transform : pokemon2Transform;
+            
+            // Check if already transformed
+            if (currentTransform) {
+                addBattleLog(`❌ ${pokemon.name} is already transformed!`);
+                return;
+            }
+            
+            // Check if this transformation was already used
+            if (transformUsed[type]) {
+                addBattleLog(`❌ ${type.toUpperCase()} already used this battle!`);
+                return;
+            }
+            
+            // Mark transformation as used
+            transformUsed[type] = true;
+            if (slot === 1) {
+                transform1Used = transformUsed;
+                pokemon1Transform = type;
+            } else {
+                transform2Used = transformUsed;
+                pokemon2Transform = type;
+            }
+            
+            // Disable and mark button as used
+            const btn = document.getElementById(`${type}${slot}Btn`);
+            btn.disabled = true;
+            btn.classList.add('used');
+            
+            // Apply transformation effects
+            applyTransformation(slot, type, pokemon);
+        }
+
+        async function applyTransformation(slot, type, pokemon) {
+            const nameElement = document.getElementById(`battleName${slot}`);
+            const imgElement = document.getElementById(`battleImg${slot}`);
+            const currentStats = slot === 1 ? pokemon1CurrentStats : pokemon2CurrentStats;
+            
+            if (type === 'mega') {
+                // Mega Evolution: +20% to all stats
+                addBattleLog(`⚡ ${pokemon.name} is Mega Evolving!`);
+                
+                // Try to fetch Mega form image
+                await loadMegaForm(slot, pokemon);
+                
+                addBattleLog(`💫 Mega ${pokemon.name}!`);
+                nameElement.innerHTML = `Mega ${pokemon.name} <span class="mega-indicator">⚡ MEGA</span>`;
+                
+                // Boost current stats by 20% (not the original pokemon object)
+                currentStats.forEach(stat => {
+                    stat.base_stat = Math.floor(stat.base_stat * 1.2);
+                });
+                
+            } else if (type === 'gmax') {
+                // Gigantamax: +50% HP, +30% to attack stats
+                const originalStats = slot === 1 ? pokemon1OriginalStats : pokemon2OriginalStats;
+                const originalMaxHP = originalStats.find(s => s.stat.name === 'hp').base_stat;
+                const newMaxHP = Math.floor(originalMaxHP * 1.5);
+                const hpIncrease = newMaxHP - originalMaxHP;
+                
+                if (slot === 1) {
+                    maxHP1 = newMaxHP;
+                    battleHP1 = Math.min(battleHP1 + hpIncrease, maxHP1);
+                } else {
+                    maxHP2 = newMaxHP;
+                    battleHP2 = Math.min(battleHP2 + hpIncrease, maxHP2);
+                }
+                
+                addBattleLog(`🔴 ${pokemon.name} is Gigantamaxing!`);
+                addBattleLog(`💥 G-Max ${pokemon.name}!`);
+                nameElement.innerHTML = `G-Max ${pokemon.name} <span class="gmax-indicator">🔴 GMAX</span>`;
+                
+                // Apply Gigantamax visual effect (scale up and add glow)
+                imgElement.style.transform = 'scale(1.3)';
+                imgElement.style.filter = 'drop-shadow(0 0 20px rgba(255, 61, 61, 0.8)) brightness(1.2)';
+                
+                // Boost attack stats by 30% in current stats
+                const attackStat = currentStats.find(s => s.stat.name === 'attack');
+                const spAttackStat = currentStats.find(s => s.stat.name === 'special-attack');
+                if (attackStat) attackStat.base_stat = Math.floor(attackStat.base_stat * 1.3);
+                if (spAttackStat) spAttackStat.base_stat = Math.floor(spAttackStat.base_stat * 1.3);
+                
+                updateHPBar(slot);
+                
+            } else if (type === 'tera') {
+                // Terastallization: Pick strongest type, 1.5x damage for that type
+                const types = pokemon.types.map(t => t.type.name);
+                const teraType = types[0]; // Use primary type
+                
+                if (slot === 1) {
+                    pokemon1TeraType = teraType;
+                } else {
+                    pokemon2TeraType = teraType;
+                }
+                
+                addBattleLog(`💎 ${pokemon.name} is Terastallizing!`);
+                addBattleLog(`✨ Tera Type: ${teraType.toUpperCase()}!`);
+                nameElement.innerHTML = `${pokemon.name} <span class="tera-indicator">💎 TERA-${teraType.toUpperCase()}</span>`;
+                
+                // Apply Terastallization crystal effect
+                const teraColor = getTeraColor(teraType);
+                imgElement.style.filter = `drop-shadow(0 0 25px ${teraColor}) brightness(1.3) saturate(1.5)`;
+                imgElement.style.animation = 'teraShine 2s infinite';
+            }
+            
+            // Update stats display using current stats
+            const attack = currentStats.find(s => s.stat.name === 'attack').base_stat;
+            const defense = currentStats.find(s => s.stat.name === 'defense').base_stat;
+            const speed = currentStats.find(s => s.stat.name === 'speed').base_stat;
+            
+            document.getElementById(`battleStats${slot}`).innerHTML = `
+                ATK: ${attack} | DEF: ${defense} | SPD: ${speed}
+            `;
+        }
+
+        async function loadMegaForm(slot, pokemon) {
+            try {
+                // Try to fetch species data to find Mega form
+                const speciesResponse = await fetch(`https://pokeapi.co/api/v2/pokemon-species/${pokemon.id}`);
+                const speciesData = await speciesResponse.json();
+                
+                // Find Mega variety
+                const megaVariety = speciesData.varieties.find(v => 
+                    v.pokemon.name.includes('mega') && !v.pokemon.name.includes('mega-x') && !v.pokemon.name.includes('mega-y')
+                );
+                
+                // If there's Mega X and Mega Y, just use the first Mega form found
+                const anyMegaVariety = megaVariety || speciesData.varieties.find(v => v.pokemon.name.includes('mega'));
+                
+                if (anyMegaVariety) {
+                    const megaResponse = await fetch(anyMegaVariety.pokemon.url);
+                    const megaData = await megaResponse.json();
+                    
+                    const megaImage = megaData.sprites.other['official-artwork']?.front_default || 
+                                     megaData.sprites.front_default;
+                    
+                    if (megaImage) {
+                        document.getElementById(`battleImg${slot}`).src = megaImage;
+                        return;
+                    }
+                }
+            } catch (error) {
+                console.log('Could not load Mega form, using visual effect instead');
+            }
+            
+            // If no Mega form image found, apply visual effect
+            const imgElement = document.getElementById(`battleImg${slot}`);
+            imgElement.style.filter = 'drop-shadow(0 0 25px rgba(255, 107, 157, 0.9)) brightness(1.3) saturate(1.3)';
+            imgElement.style.animation = 'megaPulse 1.5s infinite';
+        }
+
+        function getTeraColor(type) {
+            const teraColors = {
+                normal: '#A8A878',
+                fire: '#F08030',
+                water: '#6890F0',
+                electric: '#F8D030',
+                grass: '#78C850',
+                ice: '#98D8D8',
+                fighting: '#C03028',
+                poison: '#A040A0',
+                ground: '#E0C068',
+                flying: '#A890F0',
+                psychic: '#F85888',
+                bug: '#A8B820',
+                rock: '#B8A038',
+                ghost: '#705898',
+                dragon: '#7038F8',
+                dark: '#705848',
+                steel: '#B8B8D0',
+                fairy: '#EE99AC'
+            };
+            return teraColors[type] || '#3dd5ff';
+        }
+
+        function loadPokemonMoves(slot, pokemon) {
+            const moves = getPokemonMoves(pokemon);
+            const movesGrid = document.getElementById(`moves${slot}Grid`);
+            const types = pokemon.types.map(t => t.type.name);
+            const level = getPokemonLevel(pokemon);
+            
+            const levelEmojis = {
+                'legendary': '⭐',
+                'high': '🔥',
+                'medium': '💪',
+                'low': '📈',
+                'basic': '🌱'
+            };
+            
+            // Update title with level indicator
+            document.getElementById(`moves${slot}Title`).textContent = `${pokemon.name}'s Moves ${levelEmojis[level]}`;
+            
+            movesGrid.innerHTML = '';
+            
+            moves.forEach((move, index) => {
+                const moveType = index < 2 ? types[0] : (types[1] || types[0]);
+                const button = document.createElement('button');
+                button.className = 'move-btn';
+                button.onclick = (e) => {
+                    e.preventDefault();
+                    e.stopPropagation();
+                    performMove(slot, move, moveType);
+                };
+                button.innerHTML = `
+                    <span class="move-name" style="pointer-events: none;">${move.name}</span>
+                    <span class="move-info" style="pointer-events: none;">
+                        <span class="type-badge type-${moveType}" style="font-size: 0.65em; padding: 1px 5px; margin-right: 3px; pointer-events: none;">${moveType}</span>
+                        PWR: ${move.power} | ACC: ${move.accuracy}%
+                    </span>
+                `;
+                movesGrid.appendChild(button);
+            });
+        }
+
+        function setupBattlePokemon(slot, pokemon) {
+            const imageUrl = pokemon.sprites.other['official-artwork'].front_default || 
+                           pokemon.sprites.front_default;
+            
+            const imgElement = document.getElementById(`battleImg${slot}`);
+            imgElement.src = imageUrl;
+            
+            // Reset any transformation visual effects
+            imgElement.style.transform = '';
+            imgElement.style.filter = '';
+            imgElement.style.animation = '';
+            
+            document.getElementById(`battleName${slot}`).textContent = pokemon.name;
+            
+            const attack = pokemon.stats.find(s => s.stat.name === 'attack').base_stat;
+            const defense = pokemon.stats.find(s => s.stat.name === 'defense').base_stat;
+            const speed = pokemon.stats.find(s => s.stat.name === 'speed').base_stat;
+            
+            document.getElementById(`battleStats${slot}`).innerHTML = `
+                ATK: ${attack} | DEF: ${defense} | SPD: ${speed}
+            `;
+            
+            updateHPBar(slot);
+            
+            // Remove fainted class
+            document.getElementById(`battlePokemon${slot}`).classList.remove('fainted');
+        }
+
+        function performMove(attacker, move, moveType) {
+            if (!battleInProgress) return;
+            
+            const defender = attacker === 1 ? 2 : 1;
+            const attackerPokemon = attacker === 1 ? battlePokemon1 : battlePokemon2;
+            const defenderPokemon = defender === 1 ? battlePokemon1 : battlePokemon2;
+            
+            // Check accuracy
+            const accuracyRoll = Math.random() * 100;
+            if (accuracyRoll > move.accuracy) {
+                addBattleLog(`💨 ${attackerPokemon.name} used ${move.name} but it missed!`);
+                
+                // Animate miss
+                document.getElementById(`battlePokemon${attacker}`).classList.add('attacking');
+                setTimeout(() => {
+                    document.getElementById(`battlePokemon${attacker}`).classList.remove('attacking');
+                }, 500);
+                
+                return;
+            }
+            
+            // Get types
+            const defenderTypes = defenderPokemon.types.map(t => t.type.name);
+            
+            // Calculate type effectiveness (move type vs defender types)
+            const typeMultiplier = getTypeEffectiveness([moveType], defenderTypes);
+            
+            // Get stats from current stats (accounts for transformations)
+            const attackerStats = attacker === 1 ? pokemon1CurrentStats : pokemon2CurrentStats;
+            const defenderStats = defender === 1 ? pokemon1CurrentStats : pokemon2CurrentStats;
+            
+            const attackStat = attackerStats.find(s => s.stat.name === 'attack').base_stat;
+            const defenseStat = defenderStats.find(s => s.stat.name === 'defense').base_stat;
+            
+            // Calculate damage with move power and type effectiveness
+            const baseDamage = Math.floor(((attackStat / defenseStat) * move.power * 0.4));
+            const randomFactor = 0.85 + Math.random() * 0.3; // 85% - 115%
+            
+            // STAB bonus (Same Type Attack Bonus) - 1.5x if move type matches attacker type
+            const attackerTypes = attackerPokemon.types.map(t => t.type.name);
+            let stabBonus = attackerTypes.includes(moveType) ? 1.5 : 1;
+            
+            // Tera boost - 1.2x if move matches Tera type (replaces STAB if already has STAB)
+            const teraType = attacker === 1 ? pokemon1TeraType : pokemon2TeraType;
+            let teraBonus = 1;
+            
+            if (teraType && teraType === moveType) {
+                if (stabBonus > 1) {
+                    // If already has STAB, Tera changes it from 1.5x to 2x (adds 0.5x)
+                    stabBonus = 2.0;
+                    teraBonus = 1; // Don't double count
+                } else {
+                    // If no STAB, Tera gives 1.5x
+                    teraBonus = 1.5;
+                }
+            }
+            
+            let damage = Math.floor(baseDamage * randomFactor * typeMultiplier * stabBonus * teraBonus);
+            
+            // Check for critical hit (10% chance)
+            const isCritical = Math.random() < 0.1;
+            if (isCritical) {
+                damage = Math.floor(damage * 1.5);
+            }
+            
+            // Ensure minimum damage (unless immune)
+            const finalDamage = typeMultiplier === 0 ? 0 : Math.max(1, damage);
+            
+            // Apply damage
+            if (defender === 1) {
+                battleHP1 = Math.max(0, battleHP1 - finalDamage);
+            } else {
+                battleHP2 = Math.max(0, battleHP2 - finalDamage);
+            }
+            
+            // Animate
+            document.getElementById(`battlePokemon${attacker}`).classList.add('attacking');
+            setTimeout(() => {
+                document.getElementById(`battlePokemon${attacker}`).classList.remove('attacking');
+                document.getElementById(`battlePokemon${defender}`).classList.add('damaged');
+                setTimeout(() => {
+                    document.getElementById(`battlePokemon${defender}`).classList.remove('damaged');
+                }, 500);
+            }, 250);
+            
+            // Update HP
+            updateHPBar(defender);
+            
+            // Log attack
+            const moveTypeText = moveType.charAt(0).toUpperCase() + moveType.slice(1);
+            addBattleLog(`💥 ${attackerPokemon.name} used ${move.name} (${moveTypeText})!`);
+            
+            if (finalDamage > 0) {
+                addBattleLog(`   Dealt ${finalDamage} damage to ${defenderPokemon.name}!`);
+                
+                // Add Tera/STAB bonus text
+                const teraTypeActive = attacker === 1 ? pokemon1TeraType : pokemon2TeraType;
+                if (teraTypeActive && teraTypeActive === moveType) {
+                    if (stabBonus === 2.0) {
+                        addBattleLog(`   💎 Tera STAB! (2.0x)`);
+                    } else if (teraBonus > 1) {
+                        addBattleLog(`   💎 Tera boost! (1.5x)`);
+                    }
+                } else if (stabBonus > 1) {
+                    addBattleLog(`   ⭐ STAB bonus! (1.5x)`);
+                }
+                
+                // Add effectiveness text
+                const effectivenessText = getEffectivenessText(typeMultiplier);
+                if (effectivenessText) {
+                    addBattleLog(`   ${effectivenessText}`);
+                }
+                
+                // Add critical hit text
+                if (isCritical) {
+                    addBattleLog(`   ✨ Critical hit!`);
+                }
+            }
+            
+            // Check for knockout
+            const defenderHP = defender === 1 ? battleHP1 : battleHP2;
+            if (defenderHP <= 0) {
+                endBattle(attacker);
+            }
+        }
+
+        function updateHPBar(slot) {
+            const currentHP = slot === 1 ? battleHP1 : battleHP2;
+            const maxHP = slot === 1 ? maxHP1 : maxHP2;
+            const percentage = (currentHP / maxHP) * 100;
+            
+            const hpBar = document.getElementById(`hpBar${slot}`);
+            hpBar.style.width = percentage + '%';
+            document.getElementById(`hpText${slot}`).textContent = `${currentHP}/${maxHP}`;
+            
+            // Color based on HP
+            hpBar.classList.remove('low', 'critical');
+            if (percentage <= 20) {
+                hpBar.classList.add('critical');
+            } else if (percentage <= 50) {
+                hpBar.classList.add('low');
+            }
+        }
+
+        function endBattle(winner) {
+            battleInProgress = false;
+            
+            const loser = winner === 1 ? 2 : 1;
+            const winnerPokemon = winner === 1 ? battlePokemon1 : battlePokemon2;
+            const loserPokemon = loser === 1 ? battlePokemon1 : battlePokemon2;
+            
+            document.getElementById(`battlePokemon${loser}`).classList.add('fainted');
+            
+            addBattleLog(`💀 ${loserPokemon.name} fainted!`);
+            addBattleLog(`🏆 ${winnerPokemon.name} wins the battle!`);
+            
+            // Disable all move buttons
+            document.querySelectorAll('.move-btn').forEach(btn => btn.disabled = true);
+        }
+
+        function addBattleLog(message) {
+            const log = document.getElementById('battleLog');
+            const entry = document.createElement('div');
+            entry.className = 'battle-log-entry';
+            entry.textContent = message;
+            log.appendChild(entry);
+            log.scrollTop = log.scrollHeight;
+        }
+
+        function resetBattle() {
+            battleInProgress = false;
+            battlePokemon1 = null;
+            battlePokemon2 = null;
+            
+            // Reset transformation states
+            transform1Used = { mega: false, gmax: false, tera: false };
+            transform2Used = { mega: false, gmax: false, tera: false };
+            pokemon1Transform = null;
+            pokemon2Transform = null;
+            pokemon1TeraType = null;
+            pokemon2TeraType = null;
+            
+            // Reset display
+            document.getElementById('battleSetup').style.display = 'block';
+            document.getElementById('battleArena').style.display = 'none';
+            
+            // Clear selections
+            document.getElementById('pokemon1Selector').innerHTML = `
+                <div style="text-align: center; opacity: 0.7;">
+                    <div style="font-size: 3em;">➕</div>
+                    <div>Select Pokémon</div>
+                </div>
+            `;
+            document.getElementById('pokemon1Selector').classList.remove('selected');
+            
+            document.getElementById('pokemon2Selector').innerHTML = `
+                <div style="text-align: center; opacity: 0.7;">
+                    <div style="font-size: 3em;">➕</div>
+                    <div>Select Pokémon</div>
+                </div>
+            `;
+            document.getElementById('pokemon2Selector').classList.remove('selected');
+            
+            // Disable start button
+            document.getElementById('battleStartBtn').disabled = true;
+        }
+
+        // Close picker when clicking outside
+        window.addEventListener('click', (event) => {
+            const pickerModal = document.getElementById('pokemonPickerModal');
+            if (event.target === pickerModal) {
+                pickerModal.style.display = 'none';
+            }
+        });
+
+        // Export/Import Data Functions
+        function exportData() {
+            const data = {
+                users: users,
+                currentUserId: currentUserId,
+                exportDate: new Date().toISOString(),
+                version: '1.0'
+            };
+            
+            const dataStr = JSON.stringify(data, null, 2);
+            const dataBlob = new Blob([dataStr], { type: 'application/json' });
+            const url = URL.createObjectURL(dataBlob);
+            
+            const link = document.createElement('a');
+            link.href = url;
+            link.download = `pokemon-index-backup-${new Date().toISOString().split('T')[0]}.json`;
+            document.body.appendChild(link);
+            link.click();
+            document.body.removeChild(link);
+            URL.revokeObjectURL(url);
+            
+            alert('✅ Data exported successfully! Save this file to restore your users and favorites later.');
+            toggleUserDropdown();
+        }
+
+        function importData() {
+            document.getElementById('importFileInput').click();
+        }
+
+        function handleImportFile(event) {
+            const file = event.target.files[0];
+            if (!file) return;
+            
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                try {
+                    const data = JSON.parse(e.target.result);
+                    
+                    if (!data.users || !Array.isArray(data.users)) {
+                        alert('❌ Invalid backup file format!');
+                        return;
+                    }
+                    
+                    if (confirm(`Import ${data.users.length} users? This will replace your current data.`)) {
+                        users = data.users;
+                        currentUserId = data.currentUserId || users[0].id;
+                        
+                        if (localStorageAvailable) {
+                            localStorage.setItem('pokemonUsers', JSON.stringify(users));
+                            localStorage.setItem('currentUserId', currentUserId);
+                        }
+                        
+                        updateUserDisplay();
+                        
+                        // Refresh display
+                        const grid = document.getElementById('pokemonGrid');
+                        grid.innerHTML = '';
+                        if (currentFilter === 'favorites') {
+                            showFilteredPokemon();
+                        } else {
+                            displayPokemon(allPokemon);
+                        }
+                        
+                        alert(`✅ Data imported successfully! Loaded ${users.length} users.`);
+                        toggleUserDropdown();
+                    }
+                } catch (error) {
+                    alert('❌ Error reading backup file: ' + error.message);
+                }
+            };
+            reader.readAsText(file);
+            
+            // Reset input
+            event.target.value = '';
+        }
+
+        // Initialize the app
+        init();
+    </script>
+</body>
+</html>
